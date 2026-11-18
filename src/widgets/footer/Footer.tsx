@@ -4,6 +4,7 @@ import { Facebook, Instagram, Youtube, MapPin, Phone, Banknote } from "lucide-re
 import { siteConfig } from "@/shared/config/site.config";
 import { Container } from "@/shared/ui/Container";
 import { Logo } from "@/shared/ui/Logo";
+import { TiktokIcon } from "@/shared/ui/TiktokIcon";
 
 import { NewsletterForm } from "@/features/newsletter-signup";
 
@@ -35,6 +36,7 @@ const footerColumns = [
 
 const socialLinks = [
   { label: "Instagram", href: siteConfig.social.instagram, icon: Instagram },
+  { label: "TikTok", href: siteConfig.social.tiktok, icon: TiktokIcon },
   { label: "Facebook", href: siteConfig.social.facebook, icon: Facebook },
   { label: "YouTube", href: siteConfig.social.youtube, icon: Youtube },
 ];

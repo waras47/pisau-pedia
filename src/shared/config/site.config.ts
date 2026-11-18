@@ -9,7 +9,7 @@ export const siteConfig = {
   currency: "IDR",
   social: {
     instagram: "https://www.instagram.com/pisaupedia",
-    tiktok: "https://tiktok.com",
+    tiktok: "https://www.tiktok.com/@pisaupedia",
     youtube: "https://youtube.com",
     facebook: "https://www.facebook.com/share/1Efdp5ACxr/",
     whatsapp: "628559991117",
