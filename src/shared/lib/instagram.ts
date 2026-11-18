@@ -38,6 +38,17 @@ export function instagramProfileUrl(handle: string): string {
  * value is never placed in an iframe.
  */
 export function getInstagramEmbedUrl(input: string | null | undefined): string | null {
+  const post = getInstagramPost(input);
+  return post ? `https://www.instagram.com/${post.kind}/${post.code}/embed/` : null;
+}
+
+/** Clean public link to the post itself (tracking parameters dropped). */
+export function getInstagramPostUrl(input: string | null | undefined): string | null {
+  const post = getInstagramPost(input);
+  return post ? `https://www.instagram.com/${post.kind}/${post.code}/` : null;
+}
+
+function getInstagramPost(input: string | null | undefined): { kind: "p" | "reel"; code: string } | null {
   if (!input) return null;
   const permalink = input.match(/data-instgrm-permalink=["']([^"']+)["']/i)?.[1] ?? input;
   const url = toUrl(permalink);
@@ -47,6 +58,5 @@ export function getInstagramEmbedUrl(input: string | null | undefined): string |
   const i = parts.findIndex((part) => part === "p" || part === "reel" || part === "tv");
   const code = i >= 0 ? parts[i + 1] : undefined;
   if (!code || !SHORTCODE.test(code)) return null;
-  const kind = parts[i] === "reel" ? "reel" : "p";
-  return `https://www.instagram.com/${kind}/${code}/embed/`;
+  return { kind: parts[i] === "reel" ? "reel" : "p", code };
 }

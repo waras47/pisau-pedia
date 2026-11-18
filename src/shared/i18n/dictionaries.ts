@@ -132,6 +132,7 @@ const en = {
   instagram_title: "Follow Us on Instagram",
   instagram_desc: "Behind the forge, new releases, and knives in real kitchens.",
   instagram_follow: "Follow",
+  instagram_view_post: "View on Instagram",
 
   // Testimonials (homepage)
   testimonials_eyebrow: "Reviews and counting",
@@ -416,6 +417,7 @@ const id = {
   instagram_title: "Ikuti Kami di Instagram",
   instagram_desc: "Proses tempa, produk terbaru, dan pisau kami di dapur pelanggan.",
   instagram_follow: "Follow",
+  instagram_view_post: "Lihat di Instagram",
 
   // Testimonials (homepage)
   testimonials_eyebrow: "Ulasan dan terus bertambah",

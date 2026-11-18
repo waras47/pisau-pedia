@@ -39,7 +39,7 @@ export function InstagramFeedContent({ handle, posts }: InstagramFeedContentProp
       {posts.length > 0 ? (
         <div className="grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {posts.map((post, i) => (
-            <InstagramEmbed key={`${post}-${i}`} url={post} title={`Instagram @${handle} ${i + 1}`} />
+            <InstagramEmbed key={`${post}-${i}`} url={post} title={`Instagram @${handle} ${i + 1}`} fallbackLabel={t("instagram_view_post")} />
           ))}
         </div>
       ) : null}

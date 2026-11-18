@@ -228,6 +228,7 @@ export function ProductDetail({ product, related, reviews = [] }: ProductDetailP
                     url={product.instagramUrl}
                     title={`Instagram ${product.name}`}
                     className="max-w-[326px] sm:w-[280px] sm:flex-none"
+                    fallbackLabel={locale === "en" ? "View on Instagram" : "Lihat di Instagram"}
                   />
                 ) : null}
               </div>
