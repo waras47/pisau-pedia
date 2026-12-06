@@ -144,6 +144,8 @@ export default function ProductsPage() {
   const [inventory, setInventory] = useState<InventoryReportData | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  /** Name of the product being copied while the add form is a duplicate. */
+  const [duplicateOf, setDuplicateOf] = useState<string | null>(null);
 
   async function loadProducts() {
     setLoading(true);
@@ -270,12 +272,14 @@ export default function ProductsPage() {
   // CRUD handlers
   const handleAdd = () => {
     setEditProduct({ ...emptyProduct, id: generateId() });
+    setDuplicateOf(null);
     setModal("add");
   };
 
-  async function handleEdit(product: Product) {
+  /** List rows lack description/specs/media — load the full product first. */
+  async function withDetail(product: Product): Promise<Product> {
     const detail = await getProductBySlug(product.slug);
-    setEditProduct({
+    return {
       ...product,
       description: detail.description,
       descriptionEn: detail.description_en,
@@ -287,8 +291,39 @@ export default function ProductsPage() {
       highlights: detail.highlights,
       image: detail.images[0],
       angleImages: { ...detail.angle_images },
-    });
-    setModal("edit");
+    };
+  }
+
+  async function handleEdit(product: Product) {
+    try {
+      setEditProduct(await withDetail(product));
+      setModal("edit");
+    } catch (err) {
+      alert(err instanceof HttpError ? err.message : "Gagal memuat produk");
+    }
+  }
+
+  // Duplicate = the add form pre-filled with a copy. Nothing is saved until
+  // the admin presses "Add Product"; the backend then gives the copy its own
+  // slug, and a fresh SKU because the SKU field is left empty. Photos are
+  // shared by URL (deleting a product never deletes its image files).
+  async function handleDuplicate(product: Product) {
+    try {
+      const full = await withDetail(product);
+      setEditProduct({
+        ...full,
+        id: generateId(),
+        name: `${full.name.trim()} (Copy)`,
+        slug: "",
+        sku: "",
+        rating: 0,
+        reviewCount: 0,
+      });
+      setDuplicateOf(full.name.trim());
+      setModal("add");
+    } catch (err) {
+      alert(err instanceof HttpError ? err.message : "Gagal memuat produk untuk diduplikat");
+    }
   }
 
   const handleView = (product: Product) => {
@@ -536,6 +571,9 @@ export default function ProductsPage() {
                     <button type="button" onClick={() => handleEdit(p)} className="rounded p-2 text-gray-400 hover:bg-gray-100 hover:text-emerald-500" title="Edit">
                       <EditIcon />
                     </button>
+                    <button type="button" onClick={() => handleDuplicate(p)} className="rounded p-2 text-gray-400 hover:bg-gray-100 hover:text-violet-500" title="Duplicate">
+                      <CopyIcon />
+                    </button>
                     <button type="button" onClick={() => handleDeleteConfirm(p)} className="rounded p-2 text-gray-400 hover:bg-gray-100 hover:text-red-500" title="Delete">
                       <TrashIcon />
                     </button>
@@ -646,6 +684,9 @@ export default function ProductsPage() {
                         <button type="button" onClick={() => handleEdit(p)} className="rounded p-1.5 text-gray-400 hover:bg-gray-100 hover:text-emerald-500" title="Edit">
                           <EditIcon />
                         </button>
+                        <button type="button" onClick={() => handleDuplicate(p)} className="rounded p-1.5 text-gray-400 hover:bg-gray-100 hover:text-violet-500" title="Duplicate">
+                          <CopyIcon />
+                        </button>
                         <button type="button" onClick={() => handleDeleteConfirm(p)} className="rounded p-1.5 text-gray-400 hover:bg-gray-100 hover:text-red-500" title="Delete">
                           <TrashIcon />
                         </button>
@@ -708,12 +749,18 @@ export default function ProductsPage() {
           <div className="w-full max-w-2xl rounded-xl bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
               <h2 className="text-lg font-bold text-gray-800">
-                {modal === "add" ? "Add New Product" : `Edit: ${editProduct.name}`}
+                {modal === "edit" ? `Edit: ${editProduct.name}` : duplicateOf ? `Duplicate: ${duplicateOf}` : "Add New Product"}
               </h2>
               <button type="button" onClick={() => setModal("closed")} className="text-gray-400 hover:text-gray-600">✕</button>
             </div>
 
             <div className="max-h-[70vh] overflow-y-auto p-6">
+              {modal === "add" && duplicateOf ? (
+                <p className="mb-5 rounded-lg bg-violet-50 px-4 py-3 text-sm text-violet-700">
+                  Salinan dari <strong>{duplicateOf}</strong> — semua isian, foto, dan video ikut disalin. Ganti nama,
+                  lalu periksa harga dan stok sebelum menyimpan. SKU dan slug dibuat otomatis; produk asli tidak berubah.
+                </p>
+              ) : null}
               <div className="grid gap-5">
                 {/* Row 1 */}
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -1391,6 +1438,13 @@ function EditIcon() {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+    </svg>
+  );
+}
+function CopyIcon() {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
     </svg>
   );
 }
