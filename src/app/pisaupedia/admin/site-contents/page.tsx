@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useCallback,useEffect, useRef, useState } from "react";
 
 import { apiFetch } from "@/shared/api/client";
-import { uploadImage } from "@/shared/api/upload.api";
 import { HttpError } from "@/shared/api/http-error";
+import { uploadImage } from "@/shared/api/upload.api";
 import { getInstagramEmbedUrl, getInstagramHandle, instagramProfileUrl } from "@/shared/lib/instagram";
 import { getYoutubeVideoId } from "@/shared/lib/youtube";
 import { InstagramEmbed } from "@/shared/ui/InstagramEmbed";
 import { YoutubeEmbed } from "@/shared/ui/YoutubeEmbed";
+
+import { DEFAULT_STORE_CONTACT, type StoreContact, toWhatsappDigits } from "@/entities/store-contact";
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -159,6 +161,18 @@ function instagramFeedErrors(value: unknown): string[] {
   return errors;
 }
 
+// Store contact (footer, WhatsApp button, Contact page, checkout, policies).
+function storeContactErrors(value: unknown): string[] {
+  const v = (value ?? {}) as Partial<StoreContact>;
+  const errors: string[] = [];
+  if (!v.address?.trim()) errors.push("alamat wajib diisi");
+  if (!toWhatsappDigits(v.whatsapp ?? "")) errors.push("nomor WhatsApp tidak valid");
+  if (v.phone?.trim() && !toWhatsappDigits(v.phone)) errors.push("nomor telepon tidak valid");
+  if (v.email?.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) errors.push("email tidak valid");
+  if (v.maps_url?.trim() && !/^https?:\/\//i.test(v.maps_url.trim())) errors.push("link Google Maps harus diawali https://");
+  return errors;
+}
+
 function invalidHomepageVideoSlots(value: unknown): number[] {
   if (!Array.isArray(value)) return [];
   return (value as HomepageVideo[]).flatMap((v, i) =>
@@ -171,6 +185,7 @@ function invalidHomepageVideoSlots(value: unknown): number[] {
 /* ------------------------------------------------------------------ */
 
 const SECTION_KEYS = [
+  "store_contact",
   "hero_slides",
   "hero_text",
   "category_banners",
@@ -184,6 +199,7 @@ const SECTION_KEYS = [
 type SectionKey = (typeof SECTION_KEYS)[number];
 
 const SECTION_LABELS: Record<SectionKey, string> = {
+  store_contact: "Kontak & Alamat Toko (footer, tombol WhatsApp, halaman Contact)",
   hero_slides: "Hero Slides",
   hero_text: "Hero Text",
   category_banners: "Category Banners",
@@ -240,6 +256,13 @@ export default function SiteContentsPage() {
   }
 
   async function handleSave(key: string) {
+    if (key === "store_contact") {
+      const errors = storeContactErrors(data[key] ?? DEFAULT_STORE_CONTACT);
+      if (errors.length > 0) {
+        showToast(`Kontak: ${errors.join(", ")}`, "err");
+        return;
+      }
+    }
     if (key === "instagram_feed") {
       const errors = instagramFeedErrors(data[key]);
       if (errors.length > 0) {
@@ -362,6 +385,8 @@ function SectionForm({
   onChange: (v: unknown) => void;
 }) {
   switch (sectionKey) {
+    case "store_contact":
+      return <StoreContactForm value={{ ...DEFAULT_STORE_CONTACT, ...(value as Partial<StoreContact> | undefined) }} onChange={onChange} />;
     case "hero_slides":
       return <HeroSlidesForm value={(value as HeroSlide[] | undefined) ?? defaultHeroSlides} onChange={onChange} />;
     case "hero_text":
@@ -695,6 +720,99 @@ function HomepageVideosForm({ value, onChange }: { value: HomepageVideo[]; onCha
             </div>
           );
         })}
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Store contact                                                      */
+/* ------------------------------------------------------------------ */
+
+function StoreContactForm({ value, onChange }: { value: StoreContact; onChange: (v: StoreContact) => void }) {
+  const set = (field: keyof StoreContact, v: string) => onChange({ ...value, [field]: v });
+  const wa = toWhatsappDigits(value.whatsapp);
+  const phoneInvalid = !!value.phone.trim() && !toWhatsappDigits(value.phone);
+  const mapsInvalid = !!value.maps_url.trim() && !/^https?:\/\//i.test(value.maps_url.trim());
+
+  return (
+    <div className="flex flex-col gap-5">
+      <p className="text-xs text-gray-400">
+        Dipakai di footer semua halaman, tombol WhatsApp hijau di pojok kanan bawah, halaman Contact, halaman Checkout,
+        dan halaman kebijakan (Refund, Terms, Privacy). Perubahan tampil di website paling lambat 1 menit setelah disimpan.
+      </p>
+      <Field label="Alamat toko / workshop *">
+        <textarea
+          rows={3}
+          value={value.address}
+          onChange={(e) => set("address", e.target.value)}
+          className="sc-input max-w-2xl resize-none"
+        />
+      </Field>
+      <Field label="Link Google Maps">
+        <input
+          type="text"
+          value={value.maps_url}
+          onChange={(e) => set("maps_url", e.target.value)}
+          className="sc-input max-w-2xl"
+          placeholder="https://maps.app.goo.gl/..."
+        />
+        {mapsInvalid ? (
+          <p className="text-xs text-red-500">Link harus diawali https://</p>
+        ) : (
+          <p className="text-xs text-gray-400">
+            Dari Google Maps: buka lokasi → Bagikan → Salin link. Kosongkan bila tidak ingin menampilkan link peta.
+          </p>
+        )}
+      </Field>
+      <div className="grid max-w-2xl gap-4 sm:grid-cols-2">
+        <Field label="Nomor WhatsApp *">
+          <input
+            type="text"
+            value={value.whatsapp}
+            onChange={(e) => set("whatsapp", e.target.value)}
+            className="sc-input"
+            placeholder="0855-9991-117"
+          />
+          {wa ? (
+            <p className="text-xs text-gray-400">
+              Tombol chat membuka{" "}
+              <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" className="text-emerald-600 hover:underline">
+                wa.me/{wa}
+              </a>
+            </p>
+          ) : (
+            <p className="text-xs text-red-500">Nomor tidak valid. Contoh: 0855-9991-117 atau +62 855 9991 117.</p>
+          )}
+        </Field>
+        <Field label="Nomor telepon (opsional)">
+          <input
+            type="text"
+            value={value.phone}
+            onChange={(e) => set("phone", e.target.value)}
+            className="sc-input"
+            placeholder="Kosongkan = sama dengan WhatsApp"
+          />
+          {phoneInvalid ? <p className="text-xs text-red-500">Nomor tidak valid.</p> : null}
+        </Field>
+        <Field label="Email">
+          <input
+            type="email"
+            value={value.email}
+            onChange={(e) => set("email", e.target.value)}
+            className="sc-input"
+            placeholder="pisaupedia@gmail.com"
+          />
+        </Field>
+        <Field label="Jam buka">
+          <input
+            type="text"
+            value={value.hours}
+            onChange={(e) => set("hours", e.target.value)}
+            className="sc-input"
+            placeholder="Senin - Sabtu, 09:00 - 17:00 WIB"
+          />
+        </Field>
       </div>
     </div>
   );

@@ -5,6 +5,8 @@ import type { PolicyContent } from "./PolicyDocument";
 // Isi kebijakan ini mengikuti ketentuan yang sudah dijanjikan di FAQ
 // (widgets/faq/FAQ.tsx, bagian "Returns & Warranty") dan badge "Garansi 30 Hari".
 // Ubah keduanya bersamaan bila kebijakan berubah.
+// {whatsapp}, {email} and {address} are filled from the admin-edited store
+// contact (see useStoreContactPolicy.ts).
 export const refundPolicyContent: Record<Locale, PolicyContent> = {
   id: {
     title: "Kebijakan Pengembalian & Garansi",
@@ -43,7 +45,7 @@ export const refundPolicyContent: Record<Locale, PolicyContent> = {
         heading: "4. Cara Mengajukan Pengembalian",
         body: ["Ikuti langkah berikut:"],
         list: [
-          "Hubungi kami lewat WhatsApp 0855-9991-117 atau email pisaupedia@gmail.com dengan nomor pesanan dan alasan pengembalian (sertakan foto bila barang rusak).",
+          "Hubungi kami lewat WhatsApp {whatsapp} atau email {email} dengan nomor pesanan dan alasan pengembalian (sertakan foto bila barang rusak).",
           "Kami akan mengirim instruksi dan alamat pengembalian.",
           "Kemas produk dengan aman, sebaiknya dalam kemasan aslinya, lalu kirim ke alamat yang kami berikan.",
           "Setelah barang kami terima dan periksa, dana dikembalikan ke rekening Anda atau barang pengganti kami kirimkan.",
@@ -59,9 +61,9 @@ export const refundPolicyContent: Record<Locale, PolicyContent> = {
         heading: "6. Kontak",
         body: ["Untuk pertanyaan tentang pengembalian atau garansi, hubungi kami di:"],
         list: [
-          "WhatsApp: 0855-9991-117",
-          "Email: pisaupedia@gmail.com",
-          "Alamat: Jl Baru No 84 RT 06 RW 06, Jl Raya Hankam, Jati Murni, Pondok Melati, Kota Bekasi, Jawa Barat 17431",
+          "WhatsApp: {whatsapp}",
+          "Email: {email}",
+          "Alamat: {address}",
         ],
       },
     ],
@@ -100,7 +102,7 @@ export const refundPolicyContent: Record<Locale, PolicyContent> = {
         heading: "4. How to Request a Return",
         body: ["Follow these steps:"],
         list: [
-          "Contact us on WhatsApp at +62 855-9991-117 or email pisaupedia@gmail.com with your order number and the reason for the return (include photos if the item is damaged).",
+          "Contact us on WhatsApp at {whatsapp} or email {email} with your order number and the reason for the return (include photos if the item is damaged).",
           "We will send you instructions and the return address.",
           "Pack the product securely, ideally in its original packaging, and ship it to the address we provide.",
           "Once we have received and inspected the item, we will refund you or ship your replacement.",
@@ -116,9 +118,9 @@ export const refundPolicyContent: Record<Locale, PolicyContent> = {
         heading: "6. Contact",
         body: ["For questions about returns or the warranty, contact us at:"],
         list: [
-          "WhatsApp: +62 855-9991-117",
-          "Email: pisaupedia@gmail.com",
-          "Address: Jl Baru No 84 RT 06 RW 06, Jl Raya Hankam, Jati Murni, Pondok Melati, Kota Bekasi, West Java 17431, Indonesia",
+          "WhatsApp: {whatsapp}",
+          "Email: {email}",
+          "Address: {address}",
         ],
       },
     ],

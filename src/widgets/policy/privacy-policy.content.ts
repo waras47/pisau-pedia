@@ -1,4 +1,5 @@
 import type { Locale } from "@/shared/i18n/dictionaries";
+
 import type { PolicyContent } from "./PolicyDocument";
 
 export const privacyPolicyContent: Record<Locale, PolicyContent> = {
@@ -75,7 +76,7 @@ export const privacyPolicyContent: Record<Locale, PolicyContent> = {
       {
         heading: "10. Kontak",
         body: ["Jika Anda memiliki pertanyaan mengenai Kebijakan Privasi ini, silakan hubungi kami di:"],
-        list: ["Email: pisaupedia@gmail.com", "Website: www.pisaupedia.com"],
+        list: ["Email: {email}", "Website: www.pisaupedia.com"],
       },
     ],
   },
@@ -152,7 +153,7 @@ export const privacyPolicyContent: Record<Locale, PolicyContent> = {
       {
         heading: "10. Contact",
         body: ["If you have any questions about this Privacy Policy, please contact us at:"],
-        list: ["Email: pisaupedia@gmail.com", "Website: www.pisaupedia.com"],
+        list: ["Email: {email}", "Website: www.pisaupedia.com"],
       },
     ],
   },

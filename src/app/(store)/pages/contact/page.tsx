@@ -1,8 +1,10 @@
 import { type Metadata } from "next";
-import { MapPin, Phone, Mail, Banknote, Clock, MessageCircle } from "lucide-react";
+import { Banknote, Clock, Mail, MapPin, MessageCircle,Phone } from "lucide-react";
 
-import { siteConfig } from "@/shared/config/site.config";
 import { Container } from "@/shared/ui/Container";
+
+import { phoneDisplay, phoneLink, whatsappLink } from "@/entities/store-contact";
+import { getStoreContact } from "@/entities/store-contact/api/get-store-contact";
 
 export const metadata: Metadata = {
   title: "Hubungi Kami — Pisau Pedia",
@@ -10,31 +12,32 @@ export const metadata: Metadata = {
     "Hubungi Pisau Pedia untuk pertanyaan, pesanan khusus, atau layanan perbaikan pisau.",
 };
 
-const contactInfo = [
-  {
-    icon: MessageCircle,
-    title: "WhatsApp",
-    content: "+62 855-9991-117",
-    href: `https://wa.me/${siteConfig.social.whatsapp}?text=Halo%20Pisau%20Pedia%2C%20saya%20mau%20tanya.`,
-    description: "Chat langsung dengan tim kami",
-  },
-  {
-    icon: Phone,
-    title: "Telepon",
-    content: "+62 855-9991-117",
-    href: "tel:+628559991117",
-    description: "Senin - Sabtu, 09:00 - 17:00 WIB",
-  },
-  {
-    icon: Mail,
-    title: "Email",
-    content: "pisaupedia@gmail.com",
-    href: "mailto:pisaupedia@gmail.com",
-    description: "Biasanya membalas dalam 1x24 jam",
-  },
-];
+export default async function ContactPage() {
+  const contact = await getStoreContact();
+  const contactInfo = [
+    {
+      icon: MessageCircle,
+      title: "WhatsApp",
+      content: contact.whatsapp,
+      href: whatsappLink(contact, "Halo Pisau Pedia, saya mau tanya."),
+      description: "Chat langsung dengan tim kami",
+    },
+    {
+      icon: Phone,
+      title: "Telepon",
+      content: phoneDisplay(contact),
+      href: phoneLink(contact),
+      description: contact.hours,
+    },
+    {
+      icon: Mail,
+      title: "Email",
+      content: contact.email,
+      href: `mailto:${contact.email}`,
+      description: "Biasanya membalas dalam 1x24 jam",
+    },
+  ];
 
-export default function ContactPage() {
   return (
     <Container className="py-16">
       <div className="mx-auto max-w-3xl text-center">
@@ -74,21 +77,23 @@ export default function ContactPage() {
             <MapPin size={20} className="text-accent" />
             <h2 className="text-lg font-semibold text-foreground">Workshop</h2>
           </div>
-          <p className="text-sm leading-relaxed text-foreground/90">
-            Jl Baru No 84 RT 06 RW 06, Jl Raya Hankam, Jati Murni, Pondok Melati, Kota Bekasi, Jawa Barat 17431, Indonesia
+          <p className="whitespace-pre-line text-sm leading-relaxed text-foreground/90">
+            {contact.address}
           </p>
           <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
             <Clock size={14} />
-            <span>Senin - Sabtu, 09:00 - 17:00 WIB</span>
+            <span>{contact.hours}</span>
           </div>
-          <a
-            href="https://maps.app.goo.gl/DhrwhjL1G37aC5f38"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-4 inline-block text-sm font-medium text-accent hover:underline"
-          >
-            Lihat di Google Maps &rarr;
-          </a>
+          {contact.maps_url ? (
+            <a
+              href={contact.maps_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-block text-sm font-medium text-accent hover:underline"
+            >
+              Lihat di Google Maps &rarr;
+            </a>
+          ) : null}
         </div>
 
         <div className="rounded-lg border border-border bg-surface p-8">

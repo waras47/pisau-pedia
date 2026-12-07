@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { Facebook, Instagram, Youtube, MapPin, Phone, Banknote } from "lucide-react";
+import {Facebook, Instagram, MapPin, Phone, Youtube } from "lucide-react";
 
 import { siteConfig } from "@/shared/config/site.config";
 import { Container } from "@/shared/ui/Container";
 import { Logo } from "@/shared/ui/Logo";
 import { TiktokIcon } from "@/shared/ui/TiktokIcon";
+
+import { type StoreContact, whatsappLink } from "@/entities/store-contact";
 
 import { NewsletterForm } from "@/features/newsletter-signup";
 
@@ -41,7 +43,7 @@ const socialLinks = [
   { label: "YouTube", href: siteConfig.social.youtube, icon: Youtube },
 ];
 
-export function Footer() {
+export function Footer({ contact }: { contact: StoreContact }) {
   const year = new Date().getFullYear();
 
   return (
@@ -54,25 +56,29 @@ export function Footer() {
 
           <div className="flex gap-2.5 text-sm text-foreground/90">
             <MapPin size={15} className="mt-0.5 shrink-0 text-accent" />
-            <a
-              href="https://maps.app.goo.gl/DhrwhjL1G37aC5f38"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="transition-colors hover:text-accent"
-            >
-              Jl Baru No 84 RT 06 RW 06, Jl Raya Hankam, Jati Murni, Pondok Melati, Kota Bekasi, Jawa Barat 17431, Indonesia
-            </a>
+            {contact.maps_url ? (
+              <a
+                href={contact.maps_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="whitespace-pre-line transition-colors hover:text-accent"
+              >
+                {contact.address}
+              </a>
+            ) : (
+              <span className="whitespace-pre-line">{contact.address}</span>
+            )}
           </div>
 
           <div className="flex gap-2.5 text-sm text-foreground/90">
             <Phone size={15} className="mt-0.5 shrink-0 text-accent" />
             <a
-              href={`https://wa.me/${siteConfig.social.whatsapp}`}
+              href={whatsappLink(contact)}
               target="_blank"
               rel="noopener noreferrer"
               className="transition-colors hover:text-accent"
             >
-              08559991117
+              {contact.whatsapp}
             </a>
           </div>
 

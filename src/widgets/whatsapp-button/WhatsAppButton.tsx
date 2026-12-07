@@ -1,13 +1,12 @@
 import { siteConfig } from "@/shared/config/site.config";
 
-export function WhatsAppButton() {
-  const message = encodeURIComponent(
-    `Halo ${siteConfig.name}, saya mau tanya soal pisau.`,
-  );
+import { type StoreContact, whatsappLink } from "@/entities/store-contact";
+
+export function WhatsAppButton({ contact }: { contact: StoreContact }) {
 
   return (
     <a
-      href={`https://wa.me/${siteConfig.social.whatsapp}?text=${message}`}
+      href={whatsappLink(contact, `Halo ${siteConfig.name}, saya mau tanya soal pisau.`)}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"

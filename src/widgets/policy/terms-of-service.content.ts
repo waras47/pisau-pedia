@@ -1,4 +1,5 @@
 import type { Locale } from "@/shared/i18n/dictionaries";
+
 import type { PolicyContent } from "./PolicyDocument";
 
 export const termsOfServiceContent: Record<Locale, PolicyContent> = {
@@ -86,7 +87,7 @@ export const termsOfServiceContent: Record<Locale, PolicyContent> = {
       {
         heading: "12. Kontak",
         body: ["Jika Anda memiliki pertanyaan mengenai syarat dan ketentuan ini, silakan hubungi kami di:"],
-        list: ["Email: pisaupedia@gmail.com", "Website: www.pisaupedia.com"],
+        list: ["Email: {email}", "Website: www.pisaupedia.com"],
       },
     ],
   },
@@ -174,7 +175,7 @@ export const termsOfServiceContent: Record<Locale, PolicyContent> = {
       {
         heading: "12. Contact",
         body: ["If you have any questions about these Terms of Service, please contact us at:"],
-        list: ["Email: pisaupedia@gmail.com", "Website: www.pisaupedia.com"],
+        list: ["Email: {email}", "Website: www.pisaupedia.com"],
       },
     ],
   },

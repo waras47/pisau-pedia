@@ -12,6 +12,5 @@ export const siteConfig = {
     tiktok: "https://www.tiktok.com/@pisaupedia",
     youtube: "https://youtube.com",
     facebook: "https://www.facebook.com/share/1Efdp5ACxr/",
-    whatsapp: "628559991117",
   },
 } as const;
