@@ -4,3 +4,6 @@ export { Container } from "./Container";
 export { IconButton } from "./IconButton";
 export { PlaceholderImage } from "./PlaceholderImage";
 export { SectionHeading } from "./SectionHeading";
+export { TiktokEmbed } from "./TiktokEmbed";
+export { TiktokIcon } from "./TiktokIcon";
+export { YoutubeEmbed } from "./YoutubeEmbed";
