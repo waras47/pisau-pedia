@@ -1,7 +1,14 @@
 import { NextResponse } from "next/server";
 
 import { env } from "@/shared/config/env";
-import { isOmnitokoConfigured, OmnitokoError,omnitokoFetch } from "@/shared/lib/omnitoko-server";
+import {
+  deleteOmnitokoKey,
+  isOmnitokoConfigured,
+  OmnitokoError,
+  omnitokoFetch,
+  omnitokoKeyInfo,
+  saveOmnitokoKey,
+} from "@/shared/lib/omnitoko-server";
 
 export const dynamic = "force-dynamic";
 
@@ -43,10 +50,16 @@ export async function GET(req: Request) {
     if (!isOmnitokoConfigured()) return NextResponse.json({ configured: false });
     try {
       const ping = await omnitokoFetch<{ org_name: string; scopes: string[] }>("/ping");
-      return NextResponse.json({ configured: true, ok: true, org_name: ping.org_name, scopes: ping.scopes });
+      return NextResponse.json({
+        configured: true,
+        ok: true,
+        org_name: ping.org_name,
+        scopes: ping.scopes,
+        key: omnitokoKeyInfo(),
+      });
     } catch (e) {
       const msg = e instanceof OmnitokoError ? e.message : "Gagal menghubungi OmniToko";
-      return NextResponse.json({ configured: true, ok: false, error: msg });
+      return NextResponse.json({ configured: true, ok: false, error: msg, key: omnitokoKeyInfo() });
     }
   }
 
@@ -65,6 +78,37 @@ export async function GET(req: Request) {
   }
 
   return NextResponse.json({ error: "action tidak dikenal" }, { status: 400 });
+}
+
+// Mengisi/mengganti key dari panel. Key diuji dulu ke OmniToko; hanya key valid yang disimpan.
+export async function PUT(req: Request) {
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
+
+  const body = (await req.json().catch(() => null)) as { api_key?: string } | null;
+  const key = (body?.api_key ?? "").trim();
+  if (!/^omtk_[A-Za-z0-9_-]{20,}$/.test(key)) {
+    return NextResponse.json({ error: "Format API key tidak valid (harus diawali omtk_)" }, { status: 400 });
+  }
+  try {
+    await omnitokoFetch("/ping", {}, key);
+  } catch (e) {
+    const msg = e instanceof OmnitokoError ? e.message : "Gagal menghubungi OmniToko";
+    return NextResponse.json({ error: `Key ditolak OmniToko: ${msg}` }, { status: 400 });
+  }
+  try {
+    saveOmnitokoKey(key);
+  } catch {
+    return NextResponse.json({ error: "Server tidak bisa menyimpan key (folder tidak dapat ditulis)" }, { status: 500 });
+  }
+  return NextResponse.json({ saved: true });
+}
+
+export async function DELETE(req: Request) {
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
+  deleteOmnitokoKey();
+  return NextResponse.json({ deleted: true });
 }
 
 interface AdjustInput {

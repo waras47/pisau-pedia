@@ -31,6 +31,7 @@ interface Status {
   org_name?: string;
   scopes?: string[];
   error?: string;
+  key?: { source: "file" | "env"; hint: string } | null;
 }
 
 type RowState = "missing" | "stock" | "price" | "same";
@@ -105,14 +106,57 @@ export default function OmnitokoPage() {
   const [reason, setReason] = useState("correction");
   const [applying, setApplying] = useState(false);
   const [result, setResult] = useState("");
+  const [checking, setChecking] = useState(false);
+  const [keyInput, setKeyInput] = useState("");
+  const [keyBusy, setKeyBusy] = useState(false);
+  const [keyMsg, setKeyMsg] = useState("");
+
+  const checkStatus = useCallback(async () => {
+    setChecking(true);
+    try {
+      setStatus(await proxy<Status>("?action=status"));
+    } catch (e) {
+      setStatus({ configured: false, error: e instanceof Error ? e.message : "Gagal memeriksa" });
+    } finally {
+      setChecking(false);
+    }
+  }, []);
 
   useEffect(() => {
     setWarehouse(localStorage.getItem(LS_WAREHOUSE) ?? "");
     setReason(localStorage.getItem(LS_REASON) ?? "correction");
-    proxy<Status>("?action=status")
-      .then(setStatus)
-      .catch((e: Error) => setStatus({ configured: false, error: e.message }));
-  }, []);
+    void checkStatus();
+  }, [checkStatus]);
+
+  async function saveKey() {
+    setKeyBusy(true);
+    setKeyMsg("");
+    try {
+      await proxy("", { method: "PUT", body: JSON.stringify({ api_key: keyInput }) });
+      setKeyInput("");
+      setKeyMsg("Key tersimpan.");
+      await checkStatus();
+    } catch (e) {
+      setKeyMsg(e instanceof Error ? e.message : "Gagal menyimpan");
+    } finally {
+      setKeyBusy(false);
+    }
+  }
+
+  async function removeKey() {
+    if (!window.confirm("Hapus API key yang tersimpan di server?")) return;
+    setKeyBusy(true);
+    setKeyMsg("");
+    try {
+      await proxy("", { method: "DELETE" });
+      setKeyMsg("Key dihapus.");
+      await checkStatus();
+    } catch (e) {
+      setKeyMsg(e instanceof Error ? e.message : "Gagal menghapus");
+    } finally {
+      setKeyBusy(false);
+    }
+  }
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -227,17 +271,21 @@ export default function OmnitokoPage() {
 
       {/* Koneksi */}
       <div className="rounded-xl bg-white p-4 shadow-sm">
-        <h2 className="mb-2 text-sm font-semibold text-gray-700">Koneksi API</h2>
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-gray-700">Koneksi API</h2>
+          <button
+            onClick={checkStatus}
+            disabled={checking}
+            className="rounded-lg border border-gray-200 px-3 py-1.5 text-sm disabled:opacity-40"
+          >
+            {checking ? "Memeriksa…" : "Cek ulang koneksi"}
+          </button>
+        </div>
         {!status && <p className="text-sm text-gray-400">Memeriksa…</p>}
         {status && !status.configured && (
-          <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
-            <p className="font-medium">API key belum diatur di server.</p>
-            <p className="mt-1">
-              Tambahkan variabel <code className="rounded bg-white px-1">OMNITOKO_API_KEY</code> pada environment
-              frontend di VPS (pm2), lalu restart dengan <code className="rounded bg-white px-1">--update-env</code>.
-              {status.error ? ` (${status.error})` : ""}
-            </p>
-          </div>
+          <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+            API key belum diatur. Isi di bawah.{status.error ? ` (${status.error})` : ""}
+          </p>
         )}
         {status?.configured && status.ok && (
           <p className="text-sm text-emerald-700">
@@ -248,6 +296,42 @@ export default function OmnitokoPage() {
         {status?.configured && !status.ok && (
           <p className="text-sm text-red-600">Gagal terhubung: {status.error}</p>
         )}
+
+        <div className="mt-4 border-t border-gray-100 pt-3">
+          <p className="text-xs text-gray-500">
+            {status?.key
+              ? `Key aktif: …${status.key.hint} (${status.key.source === "file" ? "disimpan dari panel ini" : "dari environment server"}).`
+              : "Belum ada key."}{" "}
+            Key diuji ke OmniToko sebelum disimpan, disimpan hanya di server, dan tidak pernah ditampilkan kembali.
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <input
+              type="password"
+              autoComplete="off"
+              value={keyInput}
+              onChange={(e) => setKeyInput(e.target.value)}
+              placeholder="omtk_live_…"
+              className="w-72 rounded-lg border border-gray-200 px-2 py-1.5 text-sm"
+            />
+            <button
+              onClick={saveKey}
+              disabled={keyBusy || !keyInput.trim()}
+              className="rounded-lg bg-gray-900 px-3 py-1.5 text-sm text-white disabled:opacity-40"
+            >
+              {keyBusy ? "Menyimpan…" : status?.key ? "Ganti key" : "Simpan & hubungkan"}
+            </button>
+            {status?.key?.source === "file" && (
+              <button
+                onClick={removeKey}
+                disabled={keyBusy}
+                className="rounded-lg border border-red-200 px-3 py-1.5 text-sm text-red-600 disabled:opacity-40"
+              >
+                Hapus key
+              </button>
+            )}
+          </div>
+          {keyMsg && <p className="mt-2 text-sm text-gray-700">{keyMsg}</p>}
+        </div>
       </div>
 
       {/* Perbandingan */}
