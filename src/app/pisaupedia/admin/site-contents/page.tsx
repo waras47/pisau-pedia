@@ -5,12 +5,16 @@ import { useCallback,useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/shared/api/client";
 import { HttpError } from "@/shared/api/http-error";
 import { uploadImage } from "@/shared/api/upload.api";
+import { parseLatLng } from "@/shared/lib/coordinates";
 import { getInstagramEmbedUrl, getInstagramHandle, instagramProfileUrl } from "@/shared/lib/instagram";
 import { getYoutubeVideoId } from "@/shared/lib/youtube";
 import { InstagramEmbed } from "@/shared/ui/InstagramEmbed";
 import { YoutubeEmbed } from "@/shared/ui/YoutubeEmbed";
 
 import { DEFAULT_STORE_CONTACT, type StoreContact, toWhatsappDigits } from "@/entities/store-contact";
+
+import { type SalesMapLocation, type SalesMapSetting, toSalesMapPoints } from "@/widgets/world-map/sales-map";
+import { WorldMapSvg } from "@/widgets/world-map/WorldMapSvg";
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -173,6 +177,22 @@ function storeContactErrors(value: unknown): string[] {
   return errors;
 }
 
+// Homepage world map of places knives were sold to.
+const emptySalesLocation: SalesMapLocation = { city: "", country: "", coords: "" };
+const defaultSalesMap: SalesMapSetting = { locations: [] };
+
+function salesMapErrors(value: unknown): string[] {
+  const list = (value as Partial<SalesMapSetting> | undefined)?.locations ?? [];
+  const errors: string[] = [];
+  list.forEach((loc, i) => {
+    const filled = !!(loc.city?.trim() || loc.country?.trim() || loc.coords?.trim());
+    if (!filled) return;
+    if (!parseLatLng(loc.coords)) errors.push(`koordinat baris ${i + 1} tidak valid`);
+    if (!loc.city?.trim() && !loc.country?.trim()) errors.push(`isi kota atau negara di baris ${i + 1}`);
+  });
+  return errors;
+}
+
 function invalidHomepageVideoSlots(value: unknown): number[] {
   if (!Array.isArray(value)) return [];
   return (value as HomepageVideo[]).flatMap((v, i) =>
@@ -193,6 +213,7 @@ const SECTION_KEYS = [
   "featured_banner",
   "homepage_videos",
   "instagram_feed",
+  "sales_map",
   "exchange_rate_override",
 ] as const;
 
@@ -207,6 +228,7 @@ const SECTION_LABELS: Record<SectionKey, string> = {
   featured_banner: "Featured Banner",
   homepage_videos: "Video YouTube Beranda (3 panel)",
   instagram_feed: "Instagram Beranda (akun + 4 postingan)",
+  sales_map: "Peta Penjualan Dunia (beranda)",
   exchange_rate_override: "Kurs Mata Uang (USD/IDR)",
 };
 
@@ -256,6 +278,7 @@ export default function SiteContentsPage() {
   }
 
   async function handleSave(key: string) {
+    let value = data[key];
     if (key === "store_contact") {
       const errors = storeContactErrors(data[key] ?? DEFAULT_STORE_CONTACT);
       if (errors.length > 0) {
@@ -270,6 +293,19 @@ export default function SiteContentsPage() {
         return;
       }
     }
+    if (key === "sales_map") {
+      const errors = salesMapErrors(data[key]);
+      if (errors.length > 0) {
+        showToast(`Peta: ${errors.join(", ")}`, "err");
+        return;
+      }
+      // Drop fully empty rows before saving.
+      value = {
+        locations: ((value as SalesMapSetting | undefined)?.locations ?? []).filter(
+          (l) => l.city?.trim() || l.country?.trim() || l.coords?.trim(),
+        ),
+      } satisfies SalesMapSetting;
+    }
     if (key === "homepage_videos") {
       const bad = invalidHomepageVideoSlots(data[key]);
       if (bad.length > 0) {
@@ -281,9 +317,10 @@ export default function SiteContentsPage() {
     try {
       await apiFetch("/admin/site-contents", {
         method: "PUT",
-        body: JSON.stringify({ key, value: data[key] }),
+        body: JSON.stringify({ key, value }),
       });
-      setSavedData((p) => ({ ...p, [key]: JSON.parse(JSON.stringify(data[key])) }));
+      setData((p) => ({ ...p, [key]: value }));
+      setSavedData((p) => ({ ...p, [key]: JSON.parse(JSON.stringify(value)) }));
       showToast(`${SECTION_LABELS[key as SectionKey]} berhasil disimpan`, "ok");
     } catch (err) {
       showToast(err instanceof HttpError ? err.message : "Gagal menyimpan", "err");
@@ -401,6 +438,8 @@ function SectionForm({
       return <HomepageVideosForm value={(value as HomepageVideo[] | undefined) ?? defaultHomepageVideos} onChange={onChange} />;
     case "instagram_feed":
       return <InstagramFeedForm value={(value as InstagramFeedSetting | undefined) ?? defaultInstagramFeed} onChange={onChange} />;
+    case "sales_map":
+      return <SalesMapForm value={(value as SalesMapSetting | undefined) ?? defaultSalesMap} onChange={onChange} />;
     case "exchange_rate_override":
       return <ExchangeRateForm value={(value as ExchangeRateOverride | undefined) ?? defaultExchangeRateOverride} onChange={onChange} />;
   }
@@ -814,6 +853,120 @@ function StoreContactForm({ value, onChange }: { value: StoreContact; onChange: 
           />
         </Field>
       </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Sales world map                                                    */
+/* ------------------------------------------------------------------ */
+
+function SalesMapForm({ value, onChange }: { value: SalesMapSetting; onChange: (v: SalesMapSetting) => void }) {
+  const locations = value.locations ?? [];
+  const points = toSalesMapPoints({ locations });
+
+  function setRow(idx: number, field: keyof SalesMapLocation, v: string) {
+    onChange({ locations: locations.map((l, i) => (i === idx ? { ...l, [field]: v } : l)) });
+  }
+  function addRow() {
+    onChange({ locations: [...locations, { ...emptySalesLocation }] });
+  }
+  function removeRow(idx: number) {
+    onChange({ locations: locations.filter((_, i) => i !== idx) });
+  }
+
+  return (
+    <div className="flex flex-col gap-5">
+      <p className="text-xs text-gray-400">
+        Tampil di beranda sebelum daftar produk: peta dunia dengan titik di setiap lokasi pembeli, garis dari workshop
+        Bekasi, jumlah negara &amp; kota, dan daftar negara. Bagian ini tersembunyi selama belum ada lokasi.
+        Koordinat: di Google Maps klik kanan lokasi → klik angka koordinat paling atas (otomatis tersalin) → tempel di
+        kolom Koordinat. Link Google Maps yang berisi @lat,lng juga bisa.
+      </p>
+
+      <div className="flex flex-col gap-2">
+        {locations.length === 0 ? (
+          <p className="text-sm italic text-gray-400">Belum ada lokasi.</p>
+        ) : (
+          <div className="hidden grid-cols-[1fr_1fr_1.3fr_auto] gap-3 px-1 text-xs font-semibold uppercase tracking-wider text-gray-500 sm:grid">
+            <span>Kota</span>
+            <span>Negara</span>
+            <span>Koordinat (lat, lng)</span>
+            <span className="w-8" />
+          </div>
+        )}
+        {locations.map((loc, idx) => {
+          const ll = parseLatLng(loc.coords);
+          const bad = !!loc.coords?.trim() && !ll;
+          return (
+            <div key={idx} className="grid gap-2 rounded-lg border border-gray-100 p-3 sm:grid-cols-[1fr_1fr_1.3fr_auto] sm:items-start sm:gap-3 sm:border-0 sm:p-0">
+              <input
+                type="text"
+                value={loc.city}
+                onChange={(e) => setRow(idx, "city", e.target.value)}
+                className="sc-input"
+                placeholder="Tokyo"
+                aria-label={`Kota baris ${idx + 1}`}
+              />
+              <input
+                type="text"
+                value={loc.country}
+                onChange={(e) => setRow(idx, "country", e.target.value)}
+                className="sc-input"
+                placeholder="Jepang"
+                aria-label={`Negara baris ${idx + 1}`}
+              />
+              <div className="flex flex-col gap-1">
+                <input
+                  type="text"
+                  value={loc.coords}
+                  onChange={(e) => setRow(idx, "coords", e.target.value)}
+                  className={`sc-input ${bad ? "border-red-300" : ""}`}
+                  placeholder="35.6762, 139.6503"
+                  aria-label={`Koordinat baris ${idx + 1}`}
+                />
+                {bad ? <span className="text-xs text-red-500">Koordinat tidak dikenali.</span> : null}
+                {ll ? (
+                  <a
+                    href={`https://www.google.com/maps?q=${ll.lat},${ll.lng}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs text-emerald-600 hover:underline"
+                  >
+                    Cek di Google Maps
+                  </a>
+                ) : null}
+              </div>
+              <button
+                type="button"
+                onClick={() => removeRow(idx)}
+                className="h-9 w-8 rounded text-gray-400 hover:bg-red-50 hover:text-red-500"
+                title="Hapus lokasi"
+              >
+                ✕
+              </button>
+            </div>
+          );
+        })}
+        <button
+          type="button"
+          onClick={addRow}
+          className="w-fit rounded-lg border border-dashed border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 hover:border-emerald-400 hover:text-emerald-600"
+        >
+          + Tambah lokasi
+        </button>
+      </div>
+
+      {points.length > 0 ? (
+        <div className="flex flex-col gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+            Pratinjau · {points.length} lokasi
+          </span>
+          <div className="rounded-lg border border-gray-100 bg-white p-4 text-gray-900">
+            <WorldMapSvg points={points} label="Pratinjau peta penjualan" />
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

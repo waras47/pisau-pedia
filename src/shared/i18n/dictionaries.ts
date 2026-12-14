@@ -128,6 +128,13 @@ const en = {
   // Japanese knives row (homepage)
   knives_row_title: "Japanese Knives",
 
+  // World map (homepage)
+  world_map_eyebrow: "From Bekasi to the world",
+  world_map_title: "Shipped Worldwide",
+  world_map_desc: "Pisaupedia knives are already at work in kitchens across the globe. Every dot is a city we have shipped to.",
+  world_map_countries: "Countries",
+  world_map_cities: "Cities",
+
   // Instagram (homepage)
   instagram_title: "Follow Us on Instagram",
   instagram_desc: "Behind the forge, new releases, and knives in real kitchens.",
@@ -412,6 +419,13 @@ const id = {
 
   // Baris pisau Jepang (beranda)
   knives_row_title: "Our Knives",
+
+  // Peta dunia (beranda)
+  world_map_eyebrow: "Dari Bekasi ke seluruh dunia",
+  world_map_title: "Dikirim ke Berbagai Negara",
+  world_map_desc: "Pisau Pisaupedia sudah dipakai di dapur-dapur di berbagai belahan dunia. Setiap titik adalah kota yang pernah kami kirimi pisau.",
+  world_map_countries: "Negara",
+  world_map_cities: "Kota",
 
   // Instagram (beranda)
   instagram_title: "Ikuti Kami di Instagram",

@@ -1,6 +1,5 @@
 import { BrowseCategories } from "@/widgets/browse-categories";
 import { CategoryBanners } from "@/widgets/category-banners";
-
 import { FeaturedCollection } from "@/widgets/featured-collection";
 import { Hero } from "@/widgets/hero";
 import { HomepageVideos } from "@/widgets/homepage-videos";
@@ -11,12 +10,14 @@ import { NewArrivals } from "@/widgets/new-arrivals";
 import { PromoBanner } from "@/widgets/promo-banner";
 import { Testimonials } from "@/widgets/testimonials";
 import { TrustBadges } from "@/widgets/trust-badges";
+import { WorldMap } from "@/widgets/world-map";
 
 export default function HomePage() {
   return (
     <>
       <Hero />
       <PromoBanner />
+      <WorldMap />
       <FeaturedCollection />
       <KnivesRow />
       <HomepageVideos />
