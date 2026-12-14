@@ -121,6 +121,11 @@ const navSections: { title: string; items: NavItem[] }[] = [
         icon: <ContentIcon />,
       },
       {
+        label: "OmniToko",
+        href: "/pisaupedia/admin/omnitoko",
+        icon: <ContentIcon />,
+      },
+      {
         label: "Newsletter",
         href: "/pisaupedia/admin/newsletter",
         icon: <NewsletterIcon />,
