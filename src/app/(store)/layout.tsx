@@ -11,6 +11,7 @@ import { ThemeProvider } from "@/features/theme-toggle";
 
 import { Footer } from "@/widgets/footer";
 import { Header } from "@/widgets/header";
+import { MarketplaceButton } from "@/widgets/marketplace-button";
 import { PromoPopup } from "@/widgets/promo-popup/PromoPopup";
 import { SitePromoPopup } from "@/widgets/site-promo-popup/SitePromoPopup";
 import { WhatsAppButton } from "@/widgets/whatsapp-button";
@@ -28,6 +29,7 @@ export default async function StoreLayout({ children }: { children: ReactNode })
             <main>{children}</main>
             <Footer contact={contact} />
             <WhatsAppButton contact={contact} />
+            <MarketplaceButton />
             <PromoPopup />
             <SitePromoPopup />
           </CartProvider>

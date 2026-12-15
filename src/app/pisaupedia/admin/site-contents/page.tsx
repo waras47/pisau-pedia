@@ -14,6 +14,12 @@ import { YoutubeEmbed } from "@/shared/ui/YoutubeEmbed";
 
 import { DEFAULT_STORE_CONTACT, type StoreContact, toWhatsappDigits } from "@/entities/store-contact";
 
+import {
+  isHttpUrl,
+  MARKETPLACE_SUGGESTIONS,
+  type MarketplaceLink,
+  type MarketplaceLinksSetting,
+} from "@/widgets/marketplace-button/marketplace-links";
 import { type SalesMapLocation, type SalesMapSetting, toSalesMapPoints } from "@/widgets/world-map/sales-map";
 import { WorldMapSvg } from "@/widgets/world-map/WorldMapSvg";
 
@@ -194,6 +200,20 @@ function salesMapErrors(value: unknown): string[] {
   return errors;
 }
 
+// Marketplace shortcuts popup next to the WhatsApp button.
+const defaultMarketplaceLinks: MarketplaceLinksSetting = { links: [] };
+
+function marketplaceLinksErrors(value: unknown): string[] {
+  const list = (value as Partial<MarketplaceLinksSetting> | undefined)?.links ?? [];
+  const errors: string[] = [];
+  list.forEach((l, i) => {
+    if (!l.name?.trim() && !l.url?.trim()) return;
+    if (!l.name?.trim()) errors.push(`isi nama marketplace di baris ${i + 1}`);
+    if (!isHttpUrl(l.url)) errors.push(`link baris ${i + 1} harus diawali https://`);
+  });
+  return errors;
+}
+
 function invalidHomepageVideoSlots(value: unknown): number[] {
   if (!Array.isArray(value)) return [];
   return (value as HomepageVideo[]).flatMap((v, i) =>
@@ -215,6 +235,7 @@ const SECTION_KEYS = [
   "homepage_videos",
   "instagram_feed",
   "sales_map",
+  "marketplace_links",
   "exchange_rate_override",
 ] as const;
 
@@ -230,6 +251,7 @@ const SECTION_LABELS: Record<SectionKey, string> = {
   homepage_videos: "Video YouTube Beranda (3 panel)",
   instagram_feed: "Instagram Beranda (akun + 4 postingan)",
   sales_map: "Peta Penjualan Dunia (beranda)",
+  marketplace_links: "Link Marketplace (popup di sebelah tombol WhatsApp)",
   exchange_rate_override: "Kurs Mata Uang (USD/IDR)",
 };
 
@@ -306,6 +328,19 @@ export default function SiteContentsPage() {
           (l) => l.city?.trim() || l.country?.trim() || l.coords?.trim(),
         ),
       } satisfies SalesMapSetting;
+    }
+    if (key === "marketplace_links") {
+      const errors = marketplaceLinksErrors(data[key]);
+      if (errors.length > 0) {
+        showToast(`Marketplace: ${errors.join(", ")}`, "err");
+        return;
+      }
+      // Drop fully empty rows and trim before saving.
+      value = {
+        links: ((value as MarketplaceLinksSetting | undefined)?.links ?? [])
+          .filter((l) => l.name?.trim() || l.url?.trim())
+          .map((l) => ({ name: l.name.trim(), url: l.url.trim() })),
+      } satisfies MarketplaceLinksSetting;
     }
     if (key === "homepage_videos") {
       const bad = invalidHomepageVideoSlots(data[key]);
@@ -441,6 +476,8 @@ function SectionForm({
       return <InstagramFeedForm value={(value as InstagramFeedSetting | undefined) ?? defaultInstagramFeed} onChange={onChange} />;
     case "sales_map":
       return <SalesMapForm value={(value as SalesMapSetting | undefined) ?? defaultSalesMap} onChange={onChange} />;
+    case "marketplace_links":
+      return <MarketplaceLinksForm value={(value as MarketplaceLinksSetting | undefined) ?? defaultMarketplaceLinks} onChange={onChange} />;
     case "exchange_rate_override":
       return <ExchangeRateForm value={(value as ExchangeRateOverride | undefined) ?? defaultExchangeRateOverride} onChange={onChange} />;
   }
@@ -915,6 +952,80 @@ function SalesMapForm({ value, onChange }: { value: SalesMapSetting; onChange: (
           </div>
         </div>
       ) : null}
+    </div>
+  );
+}
+
+function MarketplaceLinksForm({
+  value,
+  onChange,
+}: {
+  value: MarketplaceLinksSetting;
+  onChange: (v: MarketplaceLinksSetting) => void;
+}) {
+  const links = value.links ?? [];
+
+  function patchRow(idx: number, patch: Partial<MarketplaceLink>) {
+    onChange({ links: links.map((l, i) => (i === idx ? { ...l, ...patch } : l)) });
+  }
+
+  return (
+    <div className="flex flex-col gap-5">
+      <p className="text-xs text-gray-400">
+        Tombol belanja muncul di kanan bawah, di sebelah kiri tombol WhatsApp. Pengunjung yang menekannya melihat daftar
+        toko Anda di marketplace. Tombol tersembunyi selama belum ada link. Perubahan tampil di website paling lambat 1
+        menit setelah disimpan.
+      </p>
+      <datalist id="marketplace-suggestions">
+        {MARKETPLACE_SUGGESTIONS.map((s) => (
+          <option key={s} value={s} />
+        ))}
+      </datalist>
+      <div className="flex flex-col gap-2">
+        {links.length === 0 ? <p className="text-sm italic text-gray-400">Belum ada link marketplace.</p> : null}
+        {links.map((l, idx) => {
+          const urlBad = !!l.url?.trim() && !isHttpUrl(l.url);
+          return (
+            <div key={idx} className="flex flex-col gap-1 border-b border-gray-100 pb-2 last:border-b-0">
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  list="marketplace-suggestions"
+                  value={l.name}
+                  onChange={(e) => patchRow(idx, { name: e.target.value })}
+                  className="sc-input w-40 shrink-0 !py-1 text-sm sm:w-48"
+                  placeholder="Tokopedia"
+                  aria-label={`Nama marketplace baris ${idx + 1}`}
+                />
+                <input
+                  type="text"
+                  value={l.url}
+                  onChange={(e) => patchRow(idx, { url: e.target.value })}
+                  className="sc-input min-w-0 flex-1 !py-1 text-sm"
+                  placeholder="https://www.tokopedia.com/nama-toko"
+                  aria-label={`Link marketplace baris ${idx + 1}`}
+                />
+                <button
+                  type="button"
+                  onClick={() => onChange({ links: links.filter((_, i) => i !== idx) })}
+                  className="shrink-0 rounded px-2 py-1 text-sm text-gray-400 hover:bg-red-50 hover:text-red-500"
+                  aria-label={`Hapus baris ${idx + 1}`}
+                >
+                  ✕
+                </button>
+              </div>
+              {urlBad ? <p className="text-xs text-red-500">Link harus diawali https://</p> : null}
+            </div>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => onChange({ links: [...links, { name: "", url: "" }] })}
+          className="mt-1 w-fit rounded-lg border border-dashed border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 hover:border-emerald-400 hover:text-emerald-600"
+        >
+          + Tambah marketplace
+        </button>
+      </div>
     </div>
   );
 }
