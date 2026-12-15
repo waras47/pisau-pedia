@@ -36,3 +36,10 @@ export function toMarketplaceLinks(value: unknown): MarketplaceLink[] {
     return name && isHttpUrl(url) ? [{ name, url }] : [];
   });
 }
+
+/** Logos in /public/marketplaces, matched on the name the admin typed. Others show text only. */
+export function marketplaceLogo(name: string): string | null {
+  if (/tokopedia/i.test(name)) return "/marketplaces/tokopedia.png";
+  if (/shopee/i.test(name)) return "/marketplaces/shopee.svg";
+  return null;
+}

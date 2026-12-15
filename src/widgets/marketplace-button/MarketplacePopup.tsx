@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useLocaleCurrency } from "@/features/locale-currency/model/LocaleProvider";
 
-import { type MarketplaceLink } from "./marketplace-links";
+import { type MarketplaceLink, marketplaceLogo } from "./marketplace-links";
 
 /** Floating shop button, left of the WhatsApp one; opens a list of marketplace store links. */
 export function MarketplacePopup({ links }: { links: MarketplaceLink[] }) {
@@ -48,7 +48,26 @@ export function MarketplacePopup({ links }: { links: MarketplaceLink[] }) {
                   rel="noopener noreferrer"
                   className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-foreground/5"
                 >
-                  <span className="truncate">{l.name}</span>
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    {marketplaceLogo(l.name) ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={marketplaceLogo(l.name) as string}
+                        alt=""
+                        width={24}
+                        height={24}
+                        className="h-6 w-6 shrink-0"
+                      />
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-foreground/10 text-xs font-semibold uppercase"
+                      >
+                        {l.name.charAt(0)}
+                      </span>
+                    )}
+                    <span className="truncate">{l.name}</span>
+                  </span>
                   <svg
                     viewBox="0 0 24 24"
                     fill="none"
