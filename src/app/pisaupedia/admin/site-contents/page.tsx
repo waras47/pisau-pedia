@@ -880,7 +880,7 @@ function SalesMapForm({ value, onChange }: { value: SalesMapSetting; onChange: (
     <div className="flex flex-col gap-5">
       <p className="text-xs text-gray-400">
         Tampil di beranda sebelum daftar produk: peta dunia dengan titik di setiap lokasi pembeli, garis dari workshop
-        Bekasi, jumlah negara &amp; kota, dan daftar negara. Bagian ini tersembunyi selama belum ada lokasi.
+        Bekasi. Bagian ini tersembunyi selama belum ada lokasi.
         Cukup ketik nama kota lalu pilih dari saran; negara dan koordinat terisi otomatis. Kalau kota tidak ada di
         daftar, pilih &quot;Isi koordinat manual&quot;.
       </p>
