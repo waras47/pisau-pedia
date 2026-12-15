@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 
 import { project } from "./projection";
 import { ORIGIN, type SalesMapPoint } from "./sales-map";
-import { WORLD_MAP } from "./world-map-data";
+import { REGION_COLORS } from "./region-colors";
+import { WORLD_MAP, type MapRegion } from "./world-map-data";
 
 const [OX, OY] = project(ORIGIN.lat, ORIGIN.lng);
 
@@ -54,7 +55,16 @@ export function WorldMapSvg({ points, label }: { points: SalesMapPoint[]; label:
           role="img"
           aria-label={`${label}: ${projected.map(placeLabel).join("; ")}`}
         >
-          <path d={WORLD_MAP.dotsPath} className="stroke-foreground/15" strokeWidth={3.4} strokeLinecap="round" />
+          {(Object.keys(WORLD_MAP.dotsByRegion) as MapRegion[]).map((region) => (
+            <path
+              key={region}
+              d={WORLD_MAP.dotsByRegion[region]}
+              stroke={REGION_COLORS[region]}
+              strokeOpacity={0.5}
+              strokeWidth={3.4}
+              strokeLinecap="round"
+            />
+          ))}
 
           <g fill="none" className="stroke-copper/45" strokeWidth={1.2 * k} strokeDasharray={`${3 * k} ${4 * k}`}>
             {projected.map((p, i) => (
