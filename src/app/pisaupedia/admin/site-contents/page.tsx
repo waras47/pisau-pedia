@@ -251,7 +251,7 @@ const SECTION_LABELS: Record<SectionKey, string> = {
   homepage_videos: "Video YouTube Beranda (3 panel)",
   instagram_feed: "Instagram Beranda (akun + 4 postingan)",
   sales_map: "Peta Penjualan Dunia (beranda)",
-  marketplace_links: "Link Marketplace (popup di sebelah tombol WhatsApp)",
+  marketplace_links: "Link Marketplace (tombol di sebelah WhatsApp)",
   exchange_rate_override: "Kurs Mata Uang (USD/IDR)",
 };
 
@@ -972,9 +972,9 @@ function MarketplaceLinksForm({
   return (
     <div className="flex flex-col gap-5">
       <p className="text-xs text-gray-400">
-        Tombol belanja muncul di kanan bawah, di sebelah kiri tombol WhatsApp. Pengunjung yang menekannya melihat daftar
-        toko Anda di marketplace. Tombol tersembunyi selama belum ada link. Perubahan tampil di website paling lambat 1
-        menit setelah disimpan.
+        Logo marketplace tampil berjejer di kanan bawah, di sebelah kiri tombol WhatsApp, sesuai urutan di bawah. Menekan
+        logo membuka toko Anda. Logo otomatis muncul untuk nama Tokopedia dan Shopee; nama lain tampil sebagai teks.
+        Bagian ini tersembunyi selama belum ada link. Perubahan tampil di website paling lambat 1 menit setelah disimpan.
       </p>
       <datalist id="marketplace-suggestions">
         {MARKETPLACE_SUGGESTIONS.map((s) => (

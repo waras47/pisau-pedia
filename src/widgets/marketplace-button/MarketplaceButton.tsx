@@ -5,7 +5,7 @@ import {
   type MarketplaceLink,
   toMarketplaceLinks,
 } from "./marketplace-links";
-import { MarketplacePopup } from "./MarketplacePopup";
+import { MarketplaceLinks } from "./MarketplaceLinks";
 
 async function getMarketplaceLinks(): Promise<MarketplaceLink[]> {
   try {
@@ -24,5 +24,5 @@ async function getMarketplaceLinks(): Promise<MarketplaceLink[]> {
 export async function MarketplaceButton() {
   const links = await getMarketplaceLinks();
   if (links.length === 0) return null;
-  return <MarketplacePopup links={links} />;
+  return <MarketplaceLinks links={links} />;
 }

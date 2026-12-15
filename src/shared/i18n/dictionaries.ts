@@ -132,7 +132,7 @@ const en = {
   world_map_eyebrow: "From Bekasi to the world",
   world_map_title: "Shipped Worldwide",
   world_map_desc: "Pisaupedia knives are already at work in kitchens across the globe. Every dot is a city we have shipped to.",
-  // Marketplace popup (bottom right)
+  // Marketplace buttons (bottom right)
   marketplace_title: "Also available on",
 
   // Instagram (homepage)
@@ -424,7 +424,7 @@ const id = {
   world_map_eyebrow: "Dari Bekasi ke seluruh dunia",
   world_map_title: "Dikirim ke Berbagai Negara",
   world_map_desc: "Pisau Pisaupedia sudah dipakai di dapur-dapur di berbagai belahan dunia. Setiap titik adalah kota yang pernah kami kirimi pisau.",
-  // Popup marketplace (kanan bawah)
+  // Tombol marketplace (kanan bawah)
   marketplace_title: "Juga tersedia di",
 
   // Instagram (beranda)
