@@ -11,7 +11,7 @@ const [OX, OY] = project(ORIGIN.lat, ORIGIN.lng);
 // The generated canvas (0–462) is taller than the land it holds: the dots span
 // y≈10–431, so crop the empty bands at top and bottom (marker pulse is ~9px).
 const VB_Y = 2;
-const VB_H = 440;
+const VB_H = 432;
 
 /** Gentle upward curve from the workshop to a customer location. */
 function arcPath(x: number, y: number): string {

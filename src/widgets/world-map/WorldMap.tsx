@@ -23,7 +23,7 @@ export async function WorldMap() {
   if (points.length === 0) return null;
 
   return (
-    <section className="bg-surface py-16 sm:py-20">
+    <section className="bg-surface pb-4 pt-16 sm:pb-6 sm:pt-20">
       <Container>
         <WorldMapContent points={points} />
       </Container>
