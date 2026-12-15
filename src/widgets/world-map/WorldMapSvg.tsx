@@ -8,6 +8,11 @@ import { WORLD_MAP } from "./world-map-data";
 
 const [OX, OY] = project(ORIGIN.lat, ORIGIN.lng);
 
+// The generated canvas (0–462) is taller than the land it holds: the dots span
+// y≈10–431, so crop the empty bands at top and bottom (marker pulse is ~9px).
+const VB_Y = 2;
+const VB_H = 440;
+
 /** Gentle upward curve from the workshop to a customer location. */
 function arcPath(x: number, y: number): string {
   const mx = (OX + x) / 2;
@@ -44,8 +49,8 @@ export function WorldMapSvg({ points, label }: { points: SalesMapPoint[]; label:
       <div className="relative">
         <svg
           ref={svgRef}
-          viewBox={`0 0 ${WORLD_MAP.width} ${WORLD_MAP.height}`}
-          className="h-auto w-full"
+          viewBox={`0 ${VB_Y} ${WORLD_MAP.width} ${VB_H}`}
+          className="h-auto w-full overflow-visible"
           role="img"
           aria-label={`${label}: ${projected.map(placeLabel).join("; ")}`}
         >
@@ -88,7 +93,7 @@ export function WorldMapSvg({ points, label }: { points: SalesMapPoint[]; label:
             className="pointer-events-none absolute -translate-x-1/2 -translate-y-full whitespace-nowrap rounded bg-foreground px-2.5 py-1 text-xs font-medium text-background shadow"
             style={{
               left: `${(activePoint.xy[0] / WORLD_MAP.width) * 100}%`,
-              top: `calc(${(activePoint.xy[1] / WORLD_MAP.height) * 100}% - 12px)`,
+              top: `calc(${((activePoint.xy[1] - VB_Y) / VB_H) * 100}% - 12px)`,
             }}
           >
             {placeLabel(activePoint)}

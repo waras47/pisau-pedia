@@ -21,7 +21,7 @@ export function WorldMapContent({ points }: WorldMapContentProps) {
   ).sort((a, b) => a[0].localeCompare(b[0]));
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
         <SectionHeading eyebrow={t("world_map_eyebrow")} title={t("world_map_title")} description={t("world_map_desc")} />
         <dl className="flex shrink-0 gap-8">
