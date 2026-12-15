@@ -885,7 +885,7 @@ function SalesMapForm({ value, onChange }: { value: SalesMapSetting; onChange: (
         daftar, pilih &quot;Isi koordinat manual&quot;.
       </p>
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-1">
         {locations.length === 0 ? <p className="text-sm italic text-gray-400">Belum ada lokasi.</p> : null}
         {locations.map((loc, idx) => (
           <SalesLocationRow
@@ -899,7 +899,7 @@ function SalesMapForm({ value, onChange }: { value: SalesMapSetting; onChange: (
         <button
           type="button"
           onClick={addRow}
-          className="w-fit rounded-lg border border-dashed border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 hover:border-emerald-400 hover:text-emerald-600"
+          className="mt-2 w-fit rounded-lg border border-dashed border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 hover:border-emerald-400 hover:text-emerald-600"
         >
           + Tambah lokasi
         </button>
@@ -958,22 +958,22 @@ function SalesLocationRow({
   const showNoMatch = open && loc.city.trim().length >= 2 && matches.length === 0 && !ll;
 
   return (
-    <div className="rounded-lg border border-gray-100 p-3">
-      <div className="flex items-start gap-2">
-        <div className="relative flex-1">
+    <div className="border-b border-gray-100 py-1.5 last:border-b-0">
+      <div className="flex items-center gap-2">
+        <div className="relative w-44 shrink-0 sm:w-56">
           <input
             type="text"
             value={loc.city}
             onChange={(e) => typeCity(e.target.value)}
             onFocus={() => loc.city.trim().length >= 2 && typeCity(loc.city)}
             onBlur={() => setTimeout(() => setOpen(false), 150)}
-            className="sc-input w-full"
-            placeholder="Ketik nama kota, mis. Tokyo"
+            className="sc-input w-full !py-1 text-sm"
+            placeholder="Ketik nama kota"
             aria-label={`Kota baris ${index + 1}`}
             autoComplete="off"
           />
           {open && matches.length > 0 ? (
-            <ul className="absolute left-0 right-0 top-full z-20 mt-1 max-h-60 overflow-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
+            <ul className="absolute left-0 top-full z-20 mt-1 max-h-60 w-72 overflow-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
               {matches.map((m) => (
                 <li key={`${m.name}-${m.coords}`}>
                   <button
@@ -990,48 +990,53 @@ function SalesLocationRow({
             </ul>
           ) : null}
         </div>
+
+        <div className="min-w-0 flex-1 truncate text-xs">
+          {ll ? (
+            <span className="text-emerald-700">{[loc.country, `${ll.lat}, ${ll.lng}`].filter(Boolean).join(" · ")}</span>
+          ) : showNoMatch ? (
+            <span className="text-amber-600">Kota tidak ada di daftar — isi koordinat manual.</span>
+          ) : (
+            <span className="text-gray-400">Pilih kota dari saran atau isi manual.</span>
+          )}
+        </div>
+
+        {ll ? (
+          <a
+            href={`https://www.google.com/maps?q=${ll.lat},${ll.lng}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="shrink-0 rounded px-1.5 py-1 text-xs text-emerald-600 hover:bg-emerald-50"
+            title="Cek di Google Maps"
+          >
+            Peta
+          </a>
+        ) : null}
+        <button
+          type="button"
+          onClick={() => setManual((m) => !m)}
+          className={`shrink-0 rounded px-1.5 py-1 text-xs hover:bg-gray-100 ${manual ? "bg-gray-100 text-gray-700" : "text-gray-500"}`}
+          title="Isi/ubah negara dan koordinat manual"
+        >
+          Manual
+        </button>
         <button
           type="button"
           onClick={onRemove}
-          className="h-9 w-8 shrink-0 rounded text-gray-400 hover:bg-red-50 hover:text-red-500"
+          className="h-7 w-7 shrink-0 rounded text-gray-400 hover:bg-red-50 hover:text-red-500"
           title="Hapus lokasi"
         >
           ✕
         </button>
       </div>
 
-      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-        {ll ? (
-          <>
-            <span className="text-emerald-700">
-              {[loc.country, `${ll.lat}, ${ll.lng}`].filter(Boolean).join(" · ")}
-            </span>
-            <a
-              href={`https://www.google.com/maps?q=${ll.lat},${ll.lng}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-emerald-600 hover:underline"
-            >
-              Cek di Google Maps
-            </a>
-          </>
-        ) : showNoMatch ? (
-          <span className="text-amber-600">Kota tidak ada di daftar.</span>
-        ) : (
-          <span className="text-gray-400">Pilih kota dari saran, atau isi koordinat manual.</span>
-        )}
-        <button type="button" onClick={() => setManual((m) => !m)} className="text-gray-500 underline-offset-2 hover:underline">
-          {manual ? "Sembunyikan koordinat manual" : "Isi koordinat manual"}
-        </button>
-      </div>
-
       {manual ? (
-        <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_1.3fr]">
+        <div className="mt-1.5 grid gap-2 sm:grid-cols-[1fr_1.3fr]">
           <input
             type="text"
             value={loc.country}
             onChange={(e) => onPatch({ country: e.target.value })}
-            className="sc-input"
+            className="sc-input self-start !py-1 text-sm"
             placeholder="Negara, mis. Argentina"
             aria-label={`Negara baris ${index + 1}`}
           />
@@ -1040,14 +1045,14 @@ function SalesLocationRow({
               type="text"
               value={loc.coords}
               onChange={(e) => onPatch({ coords: e.target.value })}
-              className={`sc-input ${bad ? "border-red-300" : ""}`}
+              className={`sc-input !py-1 text-sm ${bad ? "border-red-300" : ""}`}
               placeholder="Koordinat: -54.8019, -68.3030"
               aria-label={`Koordinat baris ${index + 1}`}
             />
             {bad ? <span className="text-xs text-red-500">Koordinat tidak dikenali.</span> : null}
             <span className="text-[11px] text-gray-400">
-              Di Google Maps: klik kanan lokasi → klik angka koordinat paling atas → tempel di sini. Link yang
-              berisi @lat,lng juga bisa.
+              Google Maps: klik kanan lokasi → klik angka koordinat paling atas → tempel di sini. Link berisi
+              @lat,lng juga bisa.
             </span>
           </div>
         </div>
