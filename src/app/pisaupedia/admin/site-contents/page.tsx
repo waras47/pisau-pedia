@@ -988,23 +988,27 @@ function MarketplaceLinksForm({
           return (
             <div key={idx} className="flex flex-col gap-1 border-b border-gray-100 pb-2 last:border-b-0">
               <div className="flex items-center gap-2">
-                <input
-                  type="text"
-                  list="marketplace-suggestions"
-                  value={l.name}
-                  onChange={(e) => patchRow(idx, { name: e.target.value })}
-                  className="sc-input w-40 shrink-0 !py-1 text-sm sm:w-48"
-                  placeholder="Tokopedia"
-                  aria-label={`Nama marketplace baris ${idx + 1}`}
-                />
-                <input
-                  type="text"
-                  value={l.url}
-                  onChange={(e) => patchRow(idx, { url: e.target.value })}
-                  className="sc-input min-w-0 flex-1 !py-1 text-sm"
-                  placeholder="https://www.tokopedia.com/nama-toko"
-                  aria-label={`Link marketplace baris ${idx + 1}`}
-                />
+                <div className="w-40 shrink-0 sm:w-48">
+                  <input
+                    type="text"
+                    list="marketplace-suggestions"
+                    value={l.name}
+                    onChange={(e) => patchRow(idx, { name: e.target.value })}
+                    className="sc-input w-full !py-1 text-sm"
+                    placeholder="Nama, mis. Tokopedia"
+                    aria-label={`Nama marketplace baris ${idx + 1}`}
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <input
+                    type="text"
+                    value={l.url}
+                    onChange={(e) => patchRow(idx, { url: e.target.value })}
+                    className="sc-input w-full !py-1 text-sm"
+                    placeholder="Link toko, mis. https://www.tokopedia.com/nama-toko"
+                    aria-label={`Link marketplace baris ${idx + 1}`}
+                  />
+                </div>
                 <button
                   type="button"
                   onClick={() => onChange({ links: links.filter((_, i) => i !== idx) })}
