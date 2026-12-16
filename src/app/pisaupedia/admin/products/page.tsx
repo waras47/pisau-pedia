@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
 import { HttpError } from "@/shared/api/http-error";
+import { uploadImage } from "@/shared/api/upload.api";
 import { getInstagramEmbedUrl } from "@/shared/lib/instagram";
 import { getTiktokVideoId, isTiktokShortLink } from "@/shared/lib/tiktok";
 import { getYoutubeVideoId } from "@/shared/lib/youtube";
@@ -342,7 +343,6 @@ export default function ProductsPage() {
       const categoryId = categories.find((c) => c.name === editProduct.category)?.id;
       const images: ProductImageInput[] = [];
       if (editProduct.image) images.push({ url: editProduct.image });
-      // Per-angle photos are no longer edited here; keep any saved ones so a save doesn't delete them.
       for (const { key } of angleOptions) {
         const url = editProduct.angleImages?.[key];
         if (url) images.push({ url, angle: key as ProductImageAngle });
@@ -841,6 +841,25 @@ export default function ProductsPage() {
                   onChange={(url) => updateField("image", url)}
                 />
 
+                {/* Foto per-sudut (Depan/Belakang/Samping/Atas) */}
+                <Field label="Foto Produk per Sudut">
+                  <p className="mb-2 -mt-1 text-xs text-gray-400">
+                    Dipakai di halaman detail produk customer sebagai galeri 4 sudut.
+                  </p>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    {angleOptions.map(({ key, label }) => (
+                      <AngleImageUploadField
+                        key={key}
+                        label={label}
+                        image={editProduct.angleImages?.[key]}
+                        onChange={(url) =>
+                          updateField("angleImages", { ...editProduct.angleImages, [key]: url })
+                        }
+                      />
+                    ))}
+                  </div>
+                </Field>
+
                 {/* Row 3 - Pricing & Stock */}
                 <div className="grid gap-4 sm:grid-cols-3">
                   <Field label="Harga (Rp) *">
@@ -1215,6 +1234,65 @@ function DetailRow({ label, value }: { label: string; value: string }) {
     <div>
       <p className="text-xs text-gray-400">{label}</p>
       <p className="font-medium text-gray-700">{value}</p>
+    </div>
+  );
+}
+
+function AngleImageUploadField({
+  label,
+  image,
+  onChange,
+}: {
+  label: string;
+  image?: string;
+  onChange: (url: string | undefined) => void;
+}) {
+  const [uploading, setUploading] = useState(false);
+
+  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const url = await uploadImage(file);
+      onChange(url);
+    } catch (err) {
+      alert(err instanceof HttpError ? err.message : "Gagal upload gambar");
+    } finally {
+      setUploading(false);
+      e.target.value = "";
+    }
+  }
+
+  return (
+    <div className="flex flex-col items-center gap-1.5">
+      {image ? (
+        <div className="relative h-20 w-20">
+          <div className="h-full w-full overflow-hidden rounded-lg bg-gray-100">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={image} alt={label} className="h-full w-full object-contain" />
+          </div>
+          <button
+            type="button"
+            onClick={() => onChange(undefined)}
+            className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs text-white"
+          >
+            ✕
+          </button>
+        </div>
+      ) : (
+        <label className="flex h-20 w-20 cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-gray-300 text-center text-xs text-gray-400 hover:border-emerald-400 hover:text-emerald-500">
+          {uploading ? "..." : "+ Upload"}
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            className="hidden"
+            onChange={handleFile}
+            disabled={uploading}
+          />
+        </label>
+      )}
+      <span className="text-center text-[11px] text-gray-500">{label}</span>
     </div>
   );
 }
