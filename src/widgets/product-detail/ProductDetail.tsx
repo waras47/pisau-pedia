@@ -27,13 +27,6 @@ interface ProductDetailProps {
   reviews?: Review[];
 }
 
-const ANGLE_ENTRIES: { key: "front" | "back" | "side" | "top"; label: string }[] = [
-  { key: "front", label: "Depan" },
-  { key: "back", label: "Belakang" },
-  { key: "side", label: "Samping" },
-  { key: "top", label: "Atas" },
-];
-
 // Shown when a product has no admin-provided care notes — general guidance
 // valid for any kitchen knife, not specific to one product.
 const DEFAULT_CARE_TIPS = [
@@ -50,27 +43,12 @@ export function ProductDetail({ product, related, reviews = [] }: ProductDetailP
   const galleryLabels =
     product.galleryLabels ?? [product.category, "Detail", "In use"];
 
-  // The listing thumbnail (product.image) always leads the gallery, so it is
-  // what shows when the product is opened and stays selectable after the
-  // visitor looks at another angle.
-  const galleryItems: { key: string; label: string; url: string }[] = [
-    ...(product.image ? [{ key: "main", label: "Utama", url: product.image }] : []),
-    ...ANGLE_ENTRIES.flatMap(({ key, label }) => {
-      const url = product.angleImages?.[key];
-      return url && url !== product.image ? [{ key, label, url }] : [];
-    }),
-  ];
-  const hasGallery = galleryItems.length > 1;
-  const [selectedKey, setSelectedKey] = useState<string | null>(null);
-
   const [activeTab, setActiveTab] = useState<"description" | "specification" | "care">(
     "description",
   );
 
-  // Defaults to the same photo shown on the listing page (product.image);
-  // picking an angle below swaps the preview, same as before deselecting it.
-  const selectedItem = galleryItems.find((item) => item.key === selectedKey) ?? galleryItems[0];
-  const mainImage = selectedItem?.url;
+  // Only the main photo (the listing thumbnail) is shown.
+  const mainImage = product.image;
 
   const tabs: { key: typeof activeTab; label: string }[] = [
     { key: "description", label: "Description" },
@@ -107,7 +85,7 @@ export function ProductDetail({ product, related, reviews = [] }: ProductDetailP
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={mainImage}
-                  alt={selectedItem && selectedItem.key !== "main" ? `${product.name} — ${selectedItem.label}` : product.name}
+                  alt={product.name}
                   className="h-full w-full object-cover"
                 />
               </div>
@@ -115,28 +93,6 @@ export function ProductDetail({ product, related, reviews = [] }: ProductDetailP
               <PlaceholderImage label={galleryLabels[0]} ratio="video" />
             )}
 
-            {hasGallery ? (
-              <div className="grid grid-cols-5 gap-3">
-                {galleryItems.map(({ key, label, url }) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setSelectedKey(key)}
-                    aria-label={`Lihat foto ${label}`}
-                    aria-pressed={selectedItem?.key === key}
-                    className={`relative aspect-[15/8] w-full overflow-hidden border bg-muted transition-colors ${
-                      selectedItem?.key === key ? "border-foreground" : "border-transparent hover:border-border"
-                    }`}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={url} alt="" className="h-full w-full object-cover" />
-                    <span className="absolute inset-x-0 bottom-0 bg-background/80 py-0.5 text-center text-[10px] uppercase tracking-wide text-muted-foreground">
-                      {label}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            ) : null}
           </div>
 
           <div className="flex flex-col gap-6 lg:pl-6">
