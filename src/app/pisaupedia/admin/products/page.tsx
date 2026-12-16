@@ -1289,10 +1289,10 @@ function AngleImageUploadField({
             className="hidden"
             onChange={handleFile}
             disabled={uploading}
+            aria-label={`Upload foto ${label}`}
           />
         </label>
       )}
-      <span className="text-center text-[11px] text-gray-500">{label}</span>
     </div>
   );
 }

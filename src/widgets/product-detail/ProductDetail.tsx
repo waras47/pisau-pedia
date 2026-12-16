@@ -130,9 +130,6 @@ export function ProductDetail({ product, related, reviews = [] }: ProductDetailP
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={url} alt="" className="h-full w-full object-cover" />
-                    <span className="absolute inset-x-0 bottom-0 bg-background/80 py-0.5 text-center text-[10px] uppercase tracking-wide text-muted-foreground">
-                      {label}
-                    </span>
                   </button>
                 ))}
               </div>
