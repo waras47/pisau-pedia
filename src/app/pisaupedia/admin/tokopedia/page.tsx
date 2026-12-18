@@ -5,7 +5,12 @@ import Link from "next/link";
 
 import { apiFetchPaginated } from "@/shared/api/client";
 
-import { tokopediaListing, useTokopediaStatus } from "@/entities/tokopedia-status";
+import {
+  fetchTokopediaStockEvents,
+  tokopediaListing,
+  type TokopediaStockEvent,
+  useTokopediaStatus,
+} from "@/entities/tokopedia-status";
 
 interface WebsiteProduct {
   id: string;
@@ -46,6 +51,8 @@ export default function TokopediaIntegrationPage() {
   const [products, setProducts] = useState<WebsiteProduct[]>([]);
   const [productsError, setProductsError] = useState("");
   const [filter, setFilter] = useState<"all" | "both" | "web">("all");
+  const [events, setEvents] = useState<TokopediaStockEvent[] | null>(null);
+  const [eventsError, setEventsError] = useState("");
 
   const loadProducts = useCallback(async () => {
     try {
@@ -56,15 +63,30 @@ export default function TokopediaIntegrationPage() {
     }
   }, []);
 
+  const loadEvents = useCallback(async () => {
+    try {
+      setEvents(await fetchTokopediaStockEvents(20));
+      setEventsError("");
+    } catch {
+      setEventsError("Gagal memuat riwayat pesanan Tokopedia");
+    }
+  }, []);
+
   useEffect(() => {
     void loadProducts();
-  }, [loadProducts]);
+    void loadEvents();
+  }, [loadProducts, loadEvents]);
 
   const rows = useMemo(
     () => products.map((p) => ({ p, listing: tokopediaListing(status, p.sku) })),
     [products, status],
   );
   const both = rows.filter((r) => r.listing).length;
+  const nameBySku = useMemo(
+    () =>
+      new Map(products.filter((p) => p.sku).map((p) => [p.sku!.toUpperCase(), p.name])),
+    [products],
+  );
   const shown = rows.filter((r) =>
     filter === "all" ? true : filter === "both" ? !!r.listing : !r.listing,
   );
@@ -87,6 +109,7 @@ export default function TokopediaIntegrationPage() {
           onClick={() => {
             void reload();
             void loadProducts();
+            void loadEvents();
           }}
           className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-600 hover:border-emerald-400 hover:text-emerald-600"
         >
@@ -151,13 +174,101 @@ export default function TokopediaIntegrationPage() {
             </div>
 
             <p className="text-xs text-gray-400">
-              Berjalan otomatis di n8n tiap 10 menit: stok website dikirim ke Tokopedia
-              (tidak pernah melebihi stok website) dan harga Tokopedia = harga website ×
-              1,1. Produk dicocokkan lewat SKU, jadi pastikan SKU di website sama dengan
-              SKU penjual di Tokopedia/TikTok Shop Seller Center.
+              Berjalan otomatis di n8n tiap 10 menit, dua arah: pesanan Tokopedia
+              mengurangi stok website (pesanan batal mengembalikannya), lalu stok
+              Tokopedia disamakan dengan stok website dan harga Tokopedia = harga website
+              × 1,1. Produk dicocokkan lewat SKU, jadi pastikan SKU di website sama dengan
+              SKU penjual di Tokopedia/TikTok Shop Seller Center. Produk yang belum aktif
+              di website tidak diubah di Tokopedia.
             </p>
           </div>
         ) : null}
+      </div>
+
+      {/* Tokopedia orders → website stock */}
+      <div className="rounded-xl bg-white shadow-sm">
+        <div className="border-b border-gray-50 p-4">
+          <h2 className="font-semibold text-gray-800">
+            Pesanan Tokopedia → stok website
+          </h2>
+          <p className="text-xs text-gray-400">
+            {events?.[0]?.created_at
+              ? `Pesanan terakhir diproses: ${fmtDate(events[0].created_at)}`
+              : "20 catatan terakhir. Tiap pesanan hanya dihitung sekali."}
+          </p>
+        </div>
+        {eventsError ? <p className="p-4 text-sm text-red-500">{eventsError}</p> : null}
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="text-xs uppercase tracking-wider text-gray-400">
+              <tr>
+                <th className="px-4 py-3 font-medium">Waktu</th>
+                <th className="px-4 py-3 font-medium">Pesanan</th>
+                <th className="px-4 py-3 font-medium">Produk</th>
+                <th className="px-4 py-3 font-medium">Stok web</th>
+                <th className="px-4 py-3 font-medium">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(events ?? []).map((e) => (
+                <tr
+                  key={`${e.order_id}-${e.sku}-${e.action}`}
+                  className="border-t border-gray-50"
+                >
+                  <td className="whitespace-nowrap px-4 py-2.5 text-gray-500">
+                    {fmtDate(e.created_at ?? null)}
+                  </td>
+                  <td className="px-4 py-2.5 font-mono text-xs text-gray-500">
+                    {e.order_id}
+                  </td>
+                  <td className="px-4 py-2.5">
+                    <p className="text-gray-700">{nameBySku.get(e.sku) ?? e.sku}</p>
+                    {nameBySku.has(e.sku) ? (
+                      <p className="font-mono text-[11px] text-gray-400">{e.sku}</p>
+                    ) : null}
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-gray-600">
+                    {e.applied_qty > 0 ? (
+                      <>
+                        <span
+                          className={
+                            e.action === "deduct" ? "text-red-500" : "text-emerald-600"
+                          }
+                        >
+                          {e.action === "deduct" ? "−" : "+"}
+                          {e.applied_qty}
+                        </span>
+                        {e.stock_after != null ? (
+                          <span className="text-gray-400"> → sisa {e.stock_after}</span>
+                        ) : null}
+                      </>
+                    ) : (
+                      <span className="text-gray-300">—</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-2.5">
+                    <StockEventBadge event={e} />
+                  </td>
+                </tr>
+              ))}
+              {events && events.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-4 py-8 text-center text-gray-400">
+                    Belum ada pesanan Tokopedia yang diproses sejak sinkron dua arah
+                    aktif.
+                  </td>
+                </tr>
+              ) : null}
+              {!events && !eventsError ? (
+                <tr>
+                  <td colSpan={5} className="px-4 py-8 text-center text-gray-400">
+                    Memuat…
+                  </td>
+                </tr>
+              ) : null}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Products */}
@@ -271,6 +382,34 @@ function Info({ label, value, hint }: { label: string; value: string; hint?: str
       <dd className="font-medium text-gray-700">{value}</dd>
       {hint ? <dd className="text-[11px] text-gray-400">{hint}</dd> : null}
     </div>
+  );
+}
+
+const STOCK_EVENT_LABEL: Record<TokopediaStockEvent["status"], [string, string]> = {
+  applied: ["", "bg-emerald-50 text-emerald-700"],
+  partial: ["Stok web kurang", "bg-amber-50 text-amber-700"],
+  duplicate: ["Sudah tercatat", "bg-gray-50 text-gray-500"],
+  unknown_sku: ["SKU tidak ada di website", "bg-red-50 text-red-600"],
+  nothing_to_restore: ["Tidak ada yang dikembalikan", "bg-gray-50 text-gray-500"],
+};
+
+function StockEventBadge({ event }: { event: TokopediaStockEvent }) {
+  const [label, cls] = STOCK_EVENT_LABEL[event.status] ?? [
+    event.status,
+    "bg-gray-50 text-gray-500",
+  ];
+  const text =
+    event.status === "applied"
+      ? event.action === "deduct"
+        ? "Terjual"
+        : "Batal, stok dikembalikan"
+      : label;
+  return (
+    <span
+      className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium ${cls}`}
+    >
+      {text}
+    </span>
   );
 }
 
