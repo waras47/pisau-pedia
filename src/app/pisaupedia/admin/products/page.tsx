@@ -15,7 +15,17 @@ import { YoutubeEmbed } from "@/shared/ui/YoutubeEmbed";
 
 import { type CategoryApiItem,listCategories } from "@/entities/category/api/category.api";
 import {
+  etsyEditUrl,
+  etsyListing,
+  type EtsyPublishRequest,
+  type EtsyStatus,
+  fetchEtsyPublishQueue,
+  requestEtsyPublish,
+  useEtsyStatus,
+} from "@/entities/etsy-status";
+import {
   DEFAULT_PRICE_SETTINGS,
+  etsyPrice,
   fetchMarketplacePriceSettings,
   formulaLabel,
   tokopediaPrice,
@@ -145,6 +155,9 @@ export default function ProductsPage() {
   const { data: tokopedia, loading: tokopediaLoading } = useTokopediaStatus();
   const [publishQueue, setPublishQueue] = useState<TokopediaPublishRequest[]>([]);
   const [publishingSku, setPublishingSku] = useState<string | null>(null);
+  const { data: etsy, loading: etsyLoading } = useEtsyStatus();
+  const [etsyQueue, setEtsyQueue] = useState<EtsyPublishRequest[]>([]);
+  const [etsySendingSku, setEtsySendingSku] = useState<string | null>(null);
   const searchParams = useSearchParams();
   const [modal, setModal] = useState<ModalMode>("closed");
   const [editProduct, setEditProduct] = useState<Product>(emptyProduct);
@@ -182,7 +195,33 @@ export default function ProductsPage() {
 
   useEffect(() => {
     fetchTokopediaPublishQueue().then(setPublishQueue).catch(() => setPublishQueue([]));
+    fetchEtsyPublishQueue().then(setEtsyQueue).catch(() => setEtsyQueue([]));
   }, []);
+
+  async function handleSendToEtsy(p: Product) {
+    if (!p.sku) return;
+    const priceSettings = (await fetchMarketplacePriceSettings().catch(() => null)) ?? DEFAULT_PRICE_SETTINGS;
+    const kurs =
+      priceSettings.etsy_kurs_mode === "otomatis"
+        ? (etsy?.kurs_terakhir ?? priceSettings.etsy_kurs_manual)
+        : priceSettings.etsy_kurs_manual;
+    const hargaEtsy = etsyPrice(p.price, priceSettings, kurs);
+    const ok = window.confirm(
+      `Kirim "${p.name}" ke Etsy sebagai DRAF?\n\n` +
+        `SKU: ${p.sku}\nHarga Etsy: US$${hargaEtsy.toFixed(1)} (${formulaLabel(priceSettings.etsy_mode, priceSettings.etsy_faktor)} ÷ kurs ${Math.round(kurs).toLocaleString("id-ID")})\nStok: ${p.stock ?? 0}\n\n` +
+        "Dibuat sebagai handmade by Pisaupedia, pengiriman DHL, deskripsi bahasa Inggris (diterjemahkan otomatis bila belum ada), foto dari website. " +
+        "Diproses dalam ±5 menit sebagai draf; periksa lalu tayangkan sendiri di Etsy (biaya listing Etsy US$0.20 saat ditayangkan).",
+    );
+    if (!ok) return;
+    setEtsySendingSku(p.sku);
+    try {
+      setEtsyQueue(await requestEtsyPublish({ product_id: p.id, slug: p.slug, sku: p.sku, name: p.name }));
+    } catch (err) {
+      alert(err instanceof HttpError ? err.message : "Gagal menambahkan ke antrean Etsy");
+    } finally {
+      setEtsySendingSku(null);
+    }
+  }
 
   async function handleSendToTokopedia(p: Product) {
     if (!p.sku) return;
@@ -604,7 +643,16 @@ export default function ProductsPage() {
                   queue={publishQueue}
                   sending={publishingSku === p.sku}
                   onSend={() => handleSendToTokopedia(p)}
-                />
+                >
+                  <EtsyBadge
+                    sku={p.sku}
+                    etsy={etsy}
+                    loading={etsyLoading}
+                    queue={etsyQueue}
+                    sending={etsySendingSku === p.sku}
+                    onSend={() => handleSendToEtsy(p)}
+                  />
+                </ChannelBadges>
                 <div className="flex items-center justify-between border-t border-gray-50 pt-3">
                   <span className="text-xs text-gray-400">
                     {p.reviewCount > 0 ? (
@@ -729,7 +777,16 @@ export default function ProductsPage() {
                   queue={publishQueue}
                   sending={publishingSku === p.sku}
                   onSend={() => handleSendToTokopedia(p)}
-                />
+                >
+                  <EtsyBadge
+                    sku={p.sku}
+                    etsy={etsy}
+                    loading={etsyLoading}
+                    queue={etsyQueue}
+                    sending={etsySendingSku === p.sku}
+                    onSend={() => handleSendToEtsy(p)}
+                  />
+                </ChannelBadges>
                     </td>
                     <td className="px-4 py-3">
                       <span className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${getStatusStyle(p.badge)}`}>
@@ -1387,6 +1444,7 @@ function ChannelBadges({
   queue,
   sending,
   onSend,
+  children,
 }: {
   sku?: string;
   tokopedia: TokopediaStatus | null;
@@ -1394,6 +1452,8 @@ function ChannelBadges({
   queue: TokopediaPublishRequest[];
   sending: boolean;
   onSend: () => void;
+  /** Badges of other marketplaces, shown after Tokopedia. */
+  children?: React.ReactNode;
 }) {
   const listed = tokopediaListing(tokopedia, sku);
   const key = (sku ?? "").trim().toUpperCase();
@@ -1468,7 +1528,115 @@ function ChannelBadges({
     <div className="flex flex-wrap items-center gap-1">
       <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-700">Website</span>
       {tokopediaBadge}
+      {children}
     </div>
+  );
+}
+
+/**
+ * Etsy presence of the product (matched by SKU). Products not on Etsy get a
+ * "Kirim" button that queues them for n8n, which creates a DRAFT listing; the
+ * owner reviews and publishes it in Etsy.
+ */
+function EtsyBadge({
+  sku,
+  etsy,
+  loading,
+  queue,
+  sending,
+  onSend,
+}: {
+  sku?: string;
+  etsy: EtsyStatus | null;
+  loading: boolean;
+  queue: EtsyPublishRequest[];
+  sending: boolean;
+  onSend: () => void;
+}) {
+  const key = (sku ?? "").trim().toUpperCase();
+  if (!key) return null;
+  if (loading) return <span className="rounded-full bg-gray-50 px-2 py-0.5 text-[11px] text-gray-300">Etsy…</span>;
+
+  const listed = etsyListing(etsy, key);
+  const queued = queue.find((it) => it.sku.toUpperCase() === key);
+  const state = etsy?.publish[key];
+  // A newer request than the last reported state means it is still waiting.
+  const waiting = !!queued && (!state || (state.diminta ?? "") < queued.requested_at);
+
+  if (listed?.state === "active") {
+    return (
+      <a
+        href={listed.url || etsyEditUrl(listed.listing_id)}
+        target="_blank"
+        rel="noreferrer"
+        className="rounded-full bg-orange-50 px-2 py-0.5 text-[11px] font-medium text-orange-700 hover:bg-orange-100"
+        title={`Aktif di Etsy · US$${listed.price.toFixed(2)} · ID ${listed.listing_id}`}
+      >
+        Etsy
+      </a>
+    );
+  }
+  if (listed) {
+    const draft = listed.state === "draft";
+    return (
+      <a
+        href={etsyEditUrl(listed.listing_id)}
+        target="_blank"
+        rel="noreferrer"
+        className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${draft ? "bg-blue-50 text-blue-700 hover:bg-blue-100" : "bg-gray-100 text-gray-500 hover:bg-gray-200"}`}
+        title={draft ? "Draf di Etsy: periksa lalu tayangkan (Publish) di Etsy" : `Listing Etsy berstatus ${listed.state}`}
+      >
+        {draft ? "Draf Etsy" : `Etsy (${listed.state})`}
+      </a>
+    );
+  }
+  if (waiting || sending) {
+    return (
+      <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700" title="Menunggu diproses n8n (±5 menit)">
+        Menunggu Etsy
+      </span>
+    );
+  }
+  if (state?.status === "proses") {
+    return <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700">Dikirim ke Etsy…</span>;
+  }
+  if (state?.status === "draf" && state.listing_id) {
+    // Created moments ago; the listing list may not show it yet.
+    return (
+      <a
+        href={etsyEditUrl(state.listing_id)}
+        target="_blank"
+        rel="noreferrer"
+        className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700 hover:bg-blue-100"
+        title={state.pesan || "Draf di Etsy: periksa lalu tayangkan (Publish) di Etsy"}
+      >
+        Draf Etsy
+      </a>
+    );
+  }
+  if (state?.status === "gagal") {
+    return (
+      <>
+        <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-600" title={state.pesan || "Gagal dikirim ke Etsy"}>
+          Etsy gagal
+        </span>
+        <SendToEtsyButton label="Coba lagi" onClick={onSend} />
+      </>
+    );
+  }
+  return <SendToEtsyButton label="Kirim ke Etsy" onClick={onSend} />;
+}
+
+function SendToEtsyButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="rounded-full border border-orange-200 bg-white px-2 py-0.5 text-[11px] font-medium text-orange-700 hover:bg-orange-50"
+      title="Buat produk ini sebagai draf listing di Etsy"
+    >
+      {label}
+    </button>
   );
 }
 

@@ -34,7 +34,33 @@ export interface EtsyStatus {
   kurs_terakhir: number | null;
   error: string;
   listings: EtsyListing[];
+  /** Progress of "Kirim ke Etsy" requests, keyed by upper-cased SKU. */
+  publish: Record<string, EtsyPublishState>;
   generated_at: string;
+}
+
+export interface EtsyPublishState {
+  /** proses, draf (draft created), aktif (owner published it), dihapus or gagal. */
+  status: string;
+  listing_id: string;
+  /** requested_at of the queue entry this state answers. */
+  diminta: string;
+  waktu: string;
+  pesan: string;
+  foto: number;
+}
+
+/** Etsy listing editor for a draft or listing of this shop. */
+export function etsyEditUrl(listingId: string): string {
+  return `https://www.etsy.com/your/shops/me/listing-editor/edit/${listingId}`;
+}
+
+/** The shop's listing (any state but removed) for this SKU, if any. */
+export function etsyListing(status: EtsyStatus | null, sku?: string): EtsyListing | undefined {
+  const key = (sku ?? "").trim().toUpperCase();
+  if (!status || !key) return undefined;
+  const all = status.listings.filter((l) => l.sku === key);
+  return all.find((l) => l.state === "active") ?? all[0];
 }
 
 export function normalizeEtsyStatus(raw: unknown): EtsyStatus {
@@ -49,6 +75,7 @@ export function normalizeEtsyStatus(raw: unknown): EtsyStatus {
     kurs_terakhir: typeof v.kurs_terakhir === "number" ? v.kurs_terakhir : null,
     error: String(v.error ?? ""),
     listings: Array.isArray(v.listings) ? v.listings : [],
+    publish: v.publish && typeof v.publish === "object" && !Array.isArray(v.publish) ? v.publish : {},
     generated_at: String(v.generated_at ?? ""),
   };
 }

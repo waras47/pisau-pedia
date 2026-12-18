@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import { apiFetchPaginated } from "@/shared/api/client";
 
-import { type EtsyListing, useEtsyStatus } from "@/entities/etsy-status";
+import { etsyEditUrl, type EtsyListing, useEtsyStatus } from "@/entities/etsy-status";
 import { etsyPrice, formulaLabel, useMarketplacePriceSettings } from "@/entities/marketplace-pricing";
 
 interface WebsiteProduct {
@@ -130,6 +130,14 @@ export default function EtsyIntegrationPage() {
   const webOnly = products.filter((p) => p.sku && !etsySkus.has(p.sku.toUpperCase()));
   const synced = rows.filter((r) => r.web && !r.l.has_variations);
   const noSku = rows.filter((r) => !r.l.sku);
+
+  const publishRows = useMemo(
+    () =>
+      Object.entries(status?.publish ?? {}).sort((a, b) =>
+        (b[1].waktu || "").localeCompare(a[1].waktu || ""),
+      ),
+    [status],
+  );
 
   const shown =
     filter === "synced" ? synced : filter === "nosku" ? noSku : filter === "all" ? rows : [];
@@ -311,6 +319,41 @@ export default function EtsyIntegrationPage() {
         </div>
       ) : null}
 
+      {/* Kirim ke Etsy requests */}
+      {publishRows.length ? (
+        <div className="rounded-xl bg-white p-5 shadow-sm">
+          <h2 className="font-semibold text-gray-800">Kiriman dari website</h2>
+          <p className="mt-1 text-xs text-gray-400">
+            Produk yang dikirim lewat tombol &quot;Kirim ke Etsy&quot; dibuat sebagai draf (handmade,
+            pengiriman DHL, deskripsi Inggris). Periksa draf lalu tayangkan di Etsy.
+          </p>
+          <ul className="mt-3 flex flex-col gap-2">
+            {publishRows.map(([sku, st]) => (
+              <li
+                key={sku}
+                className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-gray-50 px-4 py-2.5 text-sm"
+              >
+                <span className="font-medium text-gray-700">{bySku.get(sku)?.name ?? sku}</span>
+                <span className="font-mono text-xs text-gray-400">{sku}</span>
+                <PublishBadge status={st.status} />
+                {st.pesan ? <span className="text-xs text-gray-500">{st.pesan}</span> : null}
+                <span className="text-xs text-gray-400">{fmtDate(st.waktu || null)}</span>
+                {st.listing_id && st.status !== "dihapus" ? (
+                  <a
+                    href={etsyEditUrl(st.listing_id)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ml-auto text-xs font-medium text-emerald-600 hover:underline"
+                  >
+                    Buka di Etsy ↗
+                  </a>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
       {/* Listings */}
       <div className="rounded-xl bg-white shadow-sm">
         <div className="flex flex-wrap items-center gap-2 border-b border-gray-50 p-4">
@@ -438,8 +481,12 @@ function WebOnlyTable({
   return (
     <div className="overflow-x-auto">
       <p className="px-4 pt-3 text-xs text-gray-400">
-        Produk website ber-SKU yang belum punya listing Etsy. Buat listing di Etsy dengan SKU yang
-        sama; harga Etsy di bawah adalah hasil rumus saat ini.
+        Produk website ber-SKU yang belum punya listing Etsy. Kirim dari halaman{" "}
+        <Link href="/pisaupedia/admin/products" className="text-emerald-600 hover:underline">
+          Produk
+        </Link>{" "}
+        (tombol &quot;Kirim ke Etsy&quot;) untuk membuat draf listing otomatis; harga Etsy di bawah adalah
+        hasil rumus saat ini.
       </p>
       <table className="w-full text-left text-sm">
         <thead className="text-xs uppercase tracking-wider text-gray-400">
@@ -480,6 +527,20 @@ function WebOnlyTable({
       </table>
     </div>
   );
+}
+
+const PUBLISH_LABEL: Record<string, [string, string]> = {
+  proses: ["Sedang dikirim", "bg-amber-50 text-amber-700"],
+  draf: ["Draf di Etsy", "bg-blue-50 text-blue-700"],
+  aktif: ["Tayang", "bg-emerald-50 text-emerald-700"],
+  nonaktif: ["Nonaktif di Etsy", "bg-gray-100 text-gray-500"],
+  dihapus: ["Draf dihapus", "bg-gray-100 text-gray-500"],
+  gagal: ["Gagal", "bg-red-50 text-red-600"],
+};
+
+function PublishBadge({ status }: { status: string }) {
+  const [label, cls] = PUBLISH_LABEL[status] ?? [status, "bg-gray-100 text-gray-500"];
+  return <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${cls}`}>{label}</span>;
 }
 
 function Info({ label, value, hint }: { label: string; value: string; hint?: string }) {
