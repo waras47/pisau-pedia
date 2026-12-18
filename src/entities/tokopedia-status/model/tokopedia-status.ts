@@ -17,6 +17,24 @@ export interface TokopediaListing {
   stock?: number;
 }
 
+/** Progress of a "Kirim ke Tokopedia" request, as reported by n8n. */
+export type TokopediaPublishStage =
+  | "proses" // being uploaded right now
+  | "ditinjau" // created, TikTok/Tokopedia is reviewing it
+  | "aktif" // approved and live
+  | "gagal" // could not be created; `pesan` says why
+  | "ditolak"; // TikTok rejected it in review
+
+export interface TokopediaPublishState {
+  status: TokopediaPublishStage;
+  tiktok_id?: string;
+  pesan?: string;
+  /** ISO time of the last change. */
+  waktu?: string;
+  /** requested_at of the queue entry this state belongs to. */
+  diminta?: string;
+}
+
 export interface TokopediaStatus {
   connected: boolean;
   shop_name: string;
@@ -31,6 +49,8 @@ export interface TokopediaStatus {
   truncated: boolean;
   /** Active listings keyed by seller SKU (upper case). */
   products: Record<string, TokopediaListing>;
+  /** "Kirim ke Tokopedia" progress keyed by website SKU (upper case). */
+  publish: Record<string, TokopediaPublishState>;
   generated_at: string;
 }
 
@@ -49,6 +69,7 @@ export function normalizeTokopediaStatus(value: unknown): TokopediaStatus | null
     active_total: Number(v.active_total) || 0,
     truncated: v.truncated === true,
     products: v.products && typeof v.products === "object" ? v.products : {},
+    publish: v.publish && typeof v.publish === "object" ? v.publish : {},
     generated_at: typeof v.generated_at === "string" ? v.generated_at : "",
   };
 }

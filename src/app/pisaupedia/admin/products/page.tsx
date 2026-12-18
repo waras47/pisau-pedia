@@ -15,7 +15,14 @@ import { YoutubeEmbed } from "@/shared/ui/YoutubeEmbed";
 
 import { type CategoryApiItem,listCategories } from "@/entities/category/api/category.api";
 import { type Product, type ProductAngleImages, type ProductSpec } from "@/entities/product";
-import { tokopediaListing, type TokopediaStatus, useTokopediaStatus } from "@/entities/tokopedia-status";
+import {
+  fetchTokopediaPublishQueue,
+  requestTokopediaPublish,
+  tokopediaListing,
+  type TokopediaPublishRequest,
+  type TokopediaStatus,
+  useTokopediaStatus,
+} from "@/entities/tokopedia-status";
 import {
   createProduct,
   deleteProduct,
@@ -130,6 +137,8 @@ function getStatusLabel(badge: Product["badge"]) {
 
 export default function ProductsPage() {
   const { data: tokopedia, loading: tokopediaLoading } = useTokopediaStatus();
+  const [publishQueue, setPublishQueue] = useState<TokopediaPublishRequest[]>([]);
+  const [publishingSku, setPublishingSku] = useState<string | null>(null);
   const searchParams = useSearchParams();
   const [modal, setModal] = useState<ModalMode>("closed");
   const [editProduct, setEditProduct] = useState<Product>(emptyProduct);
@@ -164,6 +173,29 @@ export default function ProductsPage() {
   }
 
   useEffect(() => { loadProducts(); }, []);
+
+  useEffect(() => {
+    fetchTokopediaPublishQueue().then(setPublishQueue).catch(() => setPublishQueue([]));
+  }, []);
+
+  async function handleSendToTokopedia(p: Product) {
+    if (!p.sku) return;
+    const tokopediaPrice = Math.round(p.price * 1.1);
+    const ok = window.confirm(
+      `Kirim "${p.name}" ke Tokopedia/TikTok Shop?\n\n` +
+        `SKU: ${p.sku}\nHarga Tokopedia: ${formatRupiah(tokopediaPrice)} (harga web + 10%)\nStok: ${p.stock ?? 0}\n\n` +
+        "Foto, deskripsi, dan berat diambil dari website. Produk diproses dalam ±5 menit, lalu ditinjau TikTok sebelum tayang.",
+    );
+    if (!ok) return;
+    setPublishingSku(p.sku);
+    try {
+      setPublishQueue(await requestTokopediaPublish({ product_id: p.id, slug: p.slug, sku: p.sku, name: p.name }));
+    } catch (err) {
+      alert(err instanceof HttpError ? err.message : "Gagal menambahkan ke antrean Tokopedia");
+    } finally {
+      setPublishingSku(null);
+    }
+  }
 
   function toProductVM(p: ProductApiItem): Product {
     return {
@@ -558,7 +590,14 @@ export default function ProductsPage() {
                     ) : null}
                   </div>
                 </div>
-                <ChannelBadges sku={p.sku} tokopedia={tokopedia} loading={tokopediaLoading} />
+                <ChannelBadges
+                  sku={p.sku}
+                  tokopedia={tokopedia}
+                  loading={tokopediaLoading}
+                  queue={publishQueue}
+                  sending={publishingSku === p.sku}
+                  onSend={() => handleSendToTokopedia(p)}
+                />
                 <div className="flex items-center justify-between border-t border-gray-50 pt-3">
                   <span className="text-xs text-gray-400">
                     {p.reviewCount > 0 ? (
@@ -676,7 +715,14 @@ export default function ProductsPage() {
                       )}
                     </td>
                     <td className="px-4 py-3">
-                      <ChannelBadges sku={p.sku} tokopedia={tokopedia} loading={tokopediaLoading} />
+                      <ChannelBadges
+                  sku={p.sku}
+                  tokopedia={tokopedia}
+                  loading={tokopediaLoading}
+                  queue={publishQueue}
+                  sending={publishingSku === p.sku}
+                  onSend={() => handleSendToTokopedia(p)}
+                />
                     </td>
                     <td className="px-4 py-3">
                       <span className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${getStatusStyle(p.badge)}`}>
@@ -1322,40 +1368,115 @@ const PRESET_SPEC_LABELS = [
   "Saya/sheath Material",
 ];
 
-/** Where the product is sold: always the website, plus Tokopedia when its SKU is listed there. */
+/**
+ * Where the product is sold: always the website, plus Tokopedia when its SKU
+ * is listed there. Products not on Tokopedia get a "Kirim" button that queues
+ * them for n8n, which creates the listing through the TikTok Shop API.
+ */
 function ChannelBadges({
   sku,
   tokopedia,
   loading,
+  queue,
+  sending,
+  onSend,
 }: {
   sku?: string;
   tokopedia: TokopediaStatus | null;
   loading: boolean;
+  queue: TokopediaPublishRequest[];
+  sending: boolean;
+  onSend: () => void;
 }) {
   const listed = tokopediaListing(tokopedia, sku);
+  const key = (sku ?? "").trim().toUpperCase();
+  const queued = key ? queue.find((it) => it.sku.toUpperCase() === key) : undefined;
+  const state = key ? tokopedia?.publish[key] : undefined;
+  // A newer request than the last reported state means it is still waiting.
+  const waiting = !!queued && (!state || (state.diminta ?? "") < queued.requested_at);
+
+  let tokopediaBadge: React.ReactNode;
+  if (loading) {
+    tokopediaBadge = <span className="rounded-full bg-gray-50 px-2 py-0.5 text-[11px] text-gray-300">Tokopedia…</span>;
+  } else if (listed) {
+    tokopediaBadge = (
+      <span
+        className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700"
+        title={`Aktif di Tokopedia/TikTok Shop · ID ${listed.product_id}`}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/marketplaces/tokopedia.png" alt="" className="h-3.5 w-3.5" />
+        Tokopedia
+      </span>
+    );
+  } else if (!sku) {
+    tokopediaBadge = (
+      <span className="rounded-full bg-gray-50 px-2 py-0.5 text-[11px] text-gray-400" title="Isi SKU agar bisa dicocokkan dengan Tokopedia">
+        Tanpa SKU
+      </span>
+    );
+  } else if (waiting || sending) {
+    tokopediaBadge = (
+      <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700" title="Menunggu diproses n8n (±5 menit)">
+        Menunggu dikirim
+      </span>
+    );
+  } else if (state?.status === "proses") {
+    tokopediaBadge = (
+      <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700">Sedang dikirim…</span>
+    );
+  } else if (state?.status === "ditinjau" || state?.status === "aktif") {
+    tokopediaBadge = (
+      <span
+        className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700"
+        title={`Sudah dibuat di TikTok Shop${state.tiktok_id ? ` · ID ${state.tiktok_id}` : ""}, menunggu tinjauan TikTok/Tokopedia`}
+      >
+        Ditinjau TikTok
+      </span>
+    );
+  } else if (state?.status === "gagal" || state?.status === "ditolak") {
+    tokopediaBadge = (
+      <>
+        <span
+          className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-600"
+          title={state.pesan || "Gagal dikirim ke Tokopedia"}
+        >
+          {state.status === "ditolak" ? "Ditolak TikTok" : "Gagal kirim"}
+        </span>
+        <SendToTokopediaButton label="Coba lagi" onClick={onSend} />
+      </>
+    );
+  } else {
+    tokopediaBadge = (
+      <>
+        <span className="rounded-full bg-gray-50 px-2 py-0.5 text-[11px] text-gray-400" title="SKU ini belum ada atau tidak aktif di Tokopedia">
+          Belum di Tokopedia
+        </span>
+        <SendToTokopediaButton label="Kirim" onClick={onSend} />
+      </>
+    );
+  }
+
   return (
     <div className="flex flex-wrap items-center gap-1">
       <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-700">Website</span>
-      {loading ? (
-        <span className="rounded-full bg-gray-50 px-2 py-0.5 text-[11px] text-gray-300">Tokopedia…</span>
-      ) : listed ? (
-        <span
-          className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700"
-          title={`Aktif di Tokopedia/TikTok Shop · ID ${listed.product_id}`}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/marketplaces/tokopedia.png" alt="" className="h-3.5 w-3.5" />
-          Tokopedia
-        </span>
-      ) : (
-        <span
-          className="rounded-full bg-gray-50 px-2 py-0.5 text-[11px] text-gray-400"
-          title={sku ? "SKU ini belum ada atau tidak aktif di Tokopedia" : "Isi SKU agar bisa dicocokkan dengan Tokopedia"}
-        >
-          {sku ? "Belum di Tokopedia" : "Tanpa SKU"}
-        </span>
-      )}
+      {tokopediaBadge}
     </div>
+  );
+}
+
+function SendToTokopediaButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-white px-2 py-0.5 text-[11px] font-medium text-emerald-700 hover:bg-emerald-50"
+      title="Buat produk ini di Tokopedia/TikTok Shop"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/marketplaces/tokopedia.png" alt="" className="h-3 w-3" />
+      {label}
+    </button>
   );
 }
 
