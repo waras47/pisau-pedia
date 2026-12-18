@@ -131,6 +131,11 @@ const navSections: { title: string; items: NavItem[] }[] = [
         icon: <ContentIcon />,
       },
       {
+        label: "Harga Marketplace",
+        href: "/pisaupedia/admin/pengaturan-harga",
+        icon: <PromoIcon />,
+      },
+      {
         label: "Newsletter",
         href: "/pisaupedia/admin/newsletter",
         icon: <NewsletterIcon />,

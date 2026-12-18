@@ -6,6 +6,12 @@ import Link from "next/link";
 import { apiFetchPaginated } from "@/shared/api/client";
 
 import {
+  formulaLabel,
+  type MarketplacePriceSettings,
+  tokopediaPrice,
+  useMarketplacePriceSettings,
+} from "@/entities/marketplace-pricing";
+import {
   fetchTokopediaStockEvents,
   tokopediaListing,
   type TokopediaStockEvent,
@@ -31,9 +37,6 @@ const fmtDate = (iso: string | null) =>
     : "—";
 const rupiah = (n: number) => `Rp${Math.round(n).toLocaleString("id-ID")}`;
 
-/** n8n sets the Tokopedia price to the website price × this factor on every sync. */
-const TOKOPEDIA_MARKUP = 1.1;
-
 async function loadWebsiteProducts(): Promise<WebsiteProduct[]> {
   const all: WebsiteProduct[] = [];
   for (let page = 1; page <= 20; page++) {
@@ -48,6 +51,8 @@ async function loadWebsiteProducts(): Promise<WebsiteProduct[]> {
 
 export default function TokopediaIntegrationPage() {
   const { data: status, loading, error, reload } = useTokopediaStatus();
+  const { settings: priceSettings } = useMarketplacePriceSettings();
+  const priceRule = formulaLabel(priceSettings.tokopedia_mode, priceSettings.tokopedia_faktor);
   const [products, setProducts] = useState<WebsiteProduct[]>([]);
   const [productsError, setProductsError] = useState("");
   const [filter, setFilter] = useState<"all" | "both" | "web">("all");
@@ -176,8 +181,8 @@ export default function TokopediaIntegrationPage() {
             <p className="text-xs text-gray-400">
               Berjalan otomatis di n8n tiap 10 menit, dua arah: pesanan Tokopedia
               mengurangi stok website (pesanan batal mengembalikannya), lalu stok
-              Tokopedia disamakan dengan stok website dan harga Tokopedia = harga website
-              × 1,1. Produk dicocokkan lewat SKU, jadi pastikan SKU di website sama dengan
+              Tokopedia disamakan dengan stok website dan harga Tokopedia = {priceRule}{" "}
+              (<Link href="/pisaupedia/admin/pengaturan-harga" className="text-emerald-600 hover:underline">ubah</Link>). Produk dicocokkan lewat SKU, jadi pastikan SKU di website sama dengan
               SKU penjual di Tokopedia/TikTok Shop Seller Center. Produk yang belum aktif
               di website tidak diubah di Tokopedia.
             </p>
@@ -338,7 +343,7 @@ export default function TokopediaIntegrationPage() {
                     )}
                   </td>
                   <td className="px-4 py-2.5 tabular-nums">
-                    <PriceGap web={p.price} tokopedia={listing?.price} />
+                    <PriceGap web={p.price} tokopedia={listing?.price} settings={priceSettings} />
                   </td>
                   <td className="px-4 py-2.5">
                     <div className="flex flex-wrap gap-1">
@@ -413,12 +418,21 @@ function StockEventBadge({ event }: { event: TokopediaStockEvent }) {
   );
 }
 
-/** Tokopedia price minus website price; amber when it no longer matches the ×1.1 rule. */
-function PriceGap({ web, tokopedia }: { web: number; tokopedia?: number }) {
+/** Tokopedia price minus website price; amber when it no longer matches the price rule. */
+function PriceGap({
+  web,
+  tokopedia,
+  settings,
+}: {
+  web: number;
+  tokopedia?: number;
+  settings: MarketplacePriceSettings;
+}) {
   if (!tokopedia || !web) return <span className="text-gray-300">—</span>;
   const gap = tokopedia - web;
   const pct = (gap / web) * 100;
-  const expected = Math.round(web * TOKOPEDIA_MARKUP);
+  const expected = tokopediaPrice(web, settings);
+  const rule = formulaLabel(settings.tokopedia_mode, settings.tokopedia_faktor);
   const onRule = Math.abs(tokopedia - expected) < 1;
   const sign = gap > 0 ? "+" : gap < 0 ? "−" : "";
   return (
@@ -426,8 +440,8 @@ function PriceGap({ web, tokopedia }: { web: number; tokopedia?: number }) {
       className={onRule ? "text-gray-600" : "font-medium text-amber-600"}
       title={
         onRule
-          ? "Sesuai aturan: harga web × 1,1"
-          : `Tidak sesuai aturan ×1,1 (seharusnya ${rupiah(expected)}); disesuaikan pada sinkron berikutnya`
+          ? `Sesuai aturan: ${rule}`
+          : `Tidak sesuai aturan ${rule} (seharusnya ${rupiah(expected)}); disesuaikan pada sinkron berikutnya`
       }
     >
       {sign}

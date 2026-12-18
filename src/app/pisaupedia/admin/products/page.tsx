@@ -14,15 +14,13 @@ import { TiktokEmbed } from "@/shared/ui/TiktokEmbed";
 import { YoutubeEmbed } from "@/shared/ui/YoutubeEmbed";
 
 import { type CategoryApiItem,listCategories } from "@/entities/category/api/category.api";
-import { type Product, type ProductAngleImages, type ProductSpec } from "@/entities/product";
 import {
-  fetchTokopediaPublishQueue,
-  requestTokopediaPublish,
-  tokopediaListing,
-  type TokopediaPublishRequest,
-  type TokopediaStatus,
-  useTokopediaStatus,
-} from "@/entities/tokopedia-status";
+  DEFAULT_PRICE_SETTINGS,
+  fetchMarketplacePriceSettings,
+  formulaLabel,
+  tokopediaPrice,
+} from "@/entities/marketplace-pricing";
+import { type Product, type ProductAngleImages, type ProductSpec } from "@/entities/product";
 import {
   createProduct,
   deleteProduct,
@@ -35,6 +33,14 @@ import {
   type ProductImageInput,
   updateProduct,
 } from "@/entities/product/api/product.api";
+import {
+  fetchTokopediaPublishQueue,
+  requestTokopediaPublish,
+  tokopediaListing,
+  type TokopediaPublishRequest,
+  type TokopediaStatus,
+  useTokopediaStatus,
+} from "@/entities/tokopedia-status";
 
 // --- Types ---
 
@@ -180,10 +186,11 @@ export default function ProductsPage() {
 
   async function handleSendToTokopedia(p: Product) {
     if (!p.sku) return;
-    const tokopediaPrice = Math.round(p.price * 1.1);
+    const priceSettings = (await fetchMarketplacePriceSettings().catch(() => null)) ?? DEFAULT_PRICE_SETTINGS;
+    const hargaTokopedia = tokopediaPrice(p.price, priceSettings);
     const ok = window.confirm(
       `Kirim "${p.name}" ke Tokopedia/TikTok Shop?\n\n` +
-        `SKU: ${p.sku}\nHarga Tokopedia: ${formatRupiah(tokopediaPrice)} (harga web + 10%)\nStok: ${p.stock ?? 0}\n\n` +
+        `SKU: ${p.sku}\nHarga Tokopedia: ${formatRupiah(hargaTokopedia)} (${formulaLabel(priceSettings.tokopedia_mode, priceSettings.tokopedia_faktor)})\nStok: ${p.stock ?? 0}\n\n` +
         "Foto, deskripsi, dan berat diambil dari website. Produk diproses dalam ±5 menit, lalu ditinjau TikTok sebelum tayang.",
     );
     if (!ok) return;
