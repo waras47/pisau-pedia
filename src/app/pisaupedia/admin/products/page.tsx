@@ -88,6 +88,9 @@ const angleOptions: { key: keyof ProductAngleImages; label: string }[] = [
   { key: "top", label: "Tampak Atas" },
 ];
 
+/** Typed in the "Kirim ke Etsy" popup to confirm. */
+const ETSY_SEND_CODE = "1234";
+
 function formatRupiah(amount: number) {
   return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(amount);
 }
@@ -206,13 +209,19 @@ export default function ProductsPage() {
         ? (etsy?.kurs_terakhir ?? priceSettings.etsy_kurs_manual)
         : priceSettings.etsy_kurs_manual;
     const hargaEtsy = etsyPrice(p.price, priceSettings, kurs);
-    const ok = window.confirm(
+    // Typing a code (not just OK) guards against an accidental click.
+    const answer = window.prompt(
       `Kirim "${p.name}" ke Etsy sebagai DRAF?\n\n` +
         `SKU: ${p.sku}\nHarga Etsy: US$${hargaEtsy.toFixed(1)} (${formulaLabel(priceSettings.etsy_mode, priceSettings.etsy_faktor)} ÷ kurs ${Math.round(kurs).toLocaleString("id-ID")})\nStok: ${p.stock ?? 0}\n\n` +
-        "Dibuat sebagai handmade by Pisaupedia, pengiriman DHL, deskripsi bahasa Inggris (diterjemahkan otomatis bila belum ada), foto dari website. " +
-        "Diproses dalam ±5 menit sebagai draf; periksa lalu tayangkan sendiri di Etsy (biaya listing Etsy US$0.20 saat ditayangkan).",
+        "Handmade by Pisaupedia, pengiriman DHL, deskripsi Inggris (terjemahan otomatis bila belum ada), foto dari website. " +
+        "Diproses ±5 menit sebagai draf; tayangkan sendiri di Etsy (biaya listing US$0.20).\n\n" +
+        `Ketik ${ETSY_SEND_CODE} untuk melanjutkan:`,
     );
-    if (!ok) return;
+    if (answer === null) return;
+    if (answer.trim() !== ETSY_SEND_CODE) {
+      alert("Kode salah. Produk tidak dikirim ke Etsy.");
+      return;
+    }
     setEtsySendingSku(p.sku);
     try {
       setEtsyQueue(await requestEtsyPublish({ product_id: p.id, slug: p.slug, sku: p.sku, name: p.name }));
