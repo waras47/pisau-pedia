@@ -11,6 +11,10 @@ export interface TokopediaListing {
   /** TikTok Shop product status, e.g. "ACTIVATE". */
   status: string;
   product_id: string;
+  /** Selling price on Tokopedia, IDR. */
+  price?: number;
+  /** Stock across Tokopedia warehouses. */
+  stock?: number;
 }
 
 export interface TokopediaStatus {

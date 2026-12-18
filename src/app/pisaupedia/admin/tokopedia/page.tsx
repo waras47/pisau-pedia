@@ -26,6 +26,9 @@ const fmtDate = (iso: string | null) =>
     : "—";
 const rupiah = (n: number) => `Rp${Math.round(n).toLocaleString("id-ID")}`;
 
+/** n8n sets the Tokopedia price to the website price × this factor on every sync. */
+const TOKOPEDIA_MARKUP = 1.1;
+
 async function loadWebsiteProducts(): Promise<WebsiteProduct[]> {
   const all: WebsiteProduct[] = [];
   for (let page = 1; page <= 20; page++) {
@@ -192,6 +195,8 @@ export default function TokopediaIntegrationPage() {
                 <th className="px-4 py-3 font-medium">SKU</th>
                 <th className="px-4 py-3 font-medium">Stok web</th>
                 <th className="px-4 py-3 font-medium">Harga web</th>
+                <th className="px-4 py-3 font-medium">Harga Tokopedia</th>
+                <th className="px-4 py-3 font-medium">Selisih</th>
                 <th className="px-4 py-3 font-medium">Channel</th>
               </tr>
             </thead>
@@ -214,6 +219,16 @@ export default function TokopediaIntegrationPage() {
                   <td className="px-4 py-2.5 tabular-nums text-gray-600">
                     {rupiah(p.price)}
                   </td>
+                  <td className="px-4 py-2.5 tabular-nums text-gray-600">
+                    {listing?.price ? (
+                      rupiah(listing.price)
+                    ) : (
+                      <span className="text-gray-300">—</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-2.5 tabular-nums">
+                    <PriceGap web={p.price} tokopedia={listing?.price} />
+                  </td>
                   <td className="px-4 py-2.5">
                     <div className="flex flex-wrap gap-1">
                       <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-700">
@@ -234,7 +249,7 @@ export default function TokopediaIntegrationPage() {
               ))}
               {shown.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-10 text-center text-gray-400">
+                  <td colSpan={7} className="px-4 py-10 text-center text-gray-400">
                     {products.length
                       ? "Tidak ada produk di filter ini."
                       : "Memuat produk…"}
@@ -256,5 +271,32 @@ function Info({ label, value, hint }: { label: string; value: string; hint?: str
       <dd className="font-medium text-gray-700">{value}</dd>
       {hint ? <dd className="text-[11px] text-gray-400">{hint}</dd> : null}
     </div>
+  );
+}
+
+/** Tokopedia price minus website price; amber when it no longer matches the ×1.1 rule. */
+function PriceGap({ web, tokopedia }: { web: number; tokopedia?: number }) {
+  if (!tokopedia || !web) return <span className="text-gray-300">—</span>;
+  const gap = tokopedia - web;
+  const pct = (gap / web) * 100;
+  const expected = Math.round(web * TOKOPEDIA_MARKUP);
+  const onRule = Math.abs(tokopedia - expected) < 1;
+  const sign = gap > 0 ? "+" : gap < 0 ? "−" : "";
+  return (
+    <span
+      className={onRule ? "text-gray-600" : "font-medium text-amber-600"}
+      title={
+        onRule
+          ? "Sesuai aturan: harga web × 1,1"
+          : `Tidak sesuai aturan ×1,1 (seharusnya ${rupiah(expected)}); disesuaikan pada sinkron berikutnya`
+      }
+    >
+      {sign}
+      {rupiah(Math.abs(gap))}
+      <span className="ml-1 text-xs text-gray-400">
+        ({sign}
+        {Math.abs(pct).toLocaleString("id-ID", { maximumFractionDigits: 1 })}%)
+      </span>
+    </span>
   );
 }
