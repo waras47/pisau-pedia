@@ -15,6 +15,7 @@ import { YoutubeEmbed } from "@/shared/ui/YoutubeEmbed";
 
 import { type CategoryApiItem,listCategories } from "@/entities/category/api/category.api";
 import { type Product, type ProductAngleImages, type ProductSpec } from "@/entities/product";
+import { tokopediaListing, type TokopediaStatus, useTokopediaStatus } from "@/entities/tokopedia-status";
 import {
   createProduct,
   deleteProduct,
@@ -128,6 +129,7 @@ function getStatusLabel(badge: Product["badge"]) {
 // --- Main Component ---
 
 export default function ProductsPage() {
+  const { data: tokopedia, loading: tokopediaLoading } = useTokopediaStatus();
   const searchParams = useSearchParams();
   const [modal, setModal] = useState<ModalMode>("closed");
   const [editProduct, setEditProduct] = useState<Product>(emptyProduct);
@@ -556,6 +558,7 @@ export default function ProductsPage() {
                     ) : null}
                   </div>
                 </div>
+                <ChannelBadges sku={p.sku} tokopedia={tokopedia} loading={tokopediaLoading} />
                 <div className="flex items-center justify-between border-t border-gray-50 pt-3">
                   <span className="text-xs text-gray-400">
                     {p.reviewCount > 0 ? (
@@ -609,6 +612,7 @@ export default function ProductsPage() {
                 <th className="cursor-pointer px-4 py-4 font-medium hover:text-gray-600" onClick={() => handleSort("rating")}>
                   Rating <SortArrow col="rating" />
                 </th>
+                <th className="px-4 py-4 font-medium">Channel</th>
                 <th className="px-4 py-4 font-medium">Status</th>
                 <th className="px-4 py-4 text-right font-medium">Actions</th>
               </tr>
@@ -616,7 +620,7 @@ export default function ProductsPage() {
             <tbody>
               {paged.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="px-4 py-12 text-center text-gray-400">
+                  <td colSpan={11} className="px-4 py-12 text-center text-gray-400">
                     No products found matching your criteria.
                   </td>
                 </tr>
@@ -670,6 +674,9 @@ export default function ProductsPage() {
                       ) : (
                         <span className="text-gray-300">—</span>
                       )}
+                    </td>
+                    <td className="px-4 py-3">
+                      <ChannelBadges sku={p.sku} tokopedia={tokopedia} loading={tokopediaLoading} />
                     </td>
                     <td className="px-4 py-3">
                       <span className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${getStatusStyle(p.badge)}`}>
@@ -1314,6 +1321,43 @@ const PRESET_SPEC_LABELS = [
   "Handle Materials",
   "Saya/sheath Material",
 ];
+
+/** Where the product is sold: always the website, plus Tokopedia when its SKU is listed there. */
+function ChannelBadges({
+  sku,
+  tokopedia,
+  loading,
+}: {
+  sku?: string;
+  tokopedia: TokopediaStatus | null;
+  loading: boolean;
+}) {
+  const listed = tokopediaListing(tokopedia, sku);
+  return (
+    <div className="flex flex-wrap items-center gap-1">
+      <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-700">Website</span>
+      {loading ? (
+        <span className="rounded-full bg-gray-50 px-2 py-0.5 text-[11px] text-gray-300">Tokopedia…</span>
+      ) : listed ? (
+        <span
+          className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700"
+          title={`Aktif di Tokopedia/TikTok Shop · ID ${listed.product_id}`}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/marketplaces/tokopedia.png" alt="" className="h-3.5 w-3.5" />
+          Tokopedia
+        </span>
+      ) : (
+        <span
+          className="rounded-full bg-gray-50 px-2 py-0.5 text-[11px] text-gray-400"
+          title={sku ? "SKU ini belum ada atau tidak aktif di Tokopedia" : "Isi SKU agar bisa dicocokkan dengan Tokopedia"}
+        >
+          {sku ? "Belum di Tokopedia" : "Tanpa SKU"}
+        </span>
+      )}
+    </div>
+  );
+}
 
 function SpecsEditor({ specs, onChange }: { specs: ProductSpec[]; onChange: (s: ProductSpec[]) => void }) {
   const extras = specs.filter((s) => !PRESET_SPEC_LABELS.includes(s.label));

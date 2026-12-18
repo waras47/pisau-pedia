@@ -6,4 +6,4 @@ export {
   type MarketplaceLinksSetting,
   toMarketplaceLinks,
 } from "./marketplace-links";
-export { MarketplaceButton } from "./MarketplaceButton";
+export { getMarketplaceLinks, MarketplaceButton } from "./MarketplaceButton";

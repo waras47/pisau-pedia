@@ -11,9 +11,12 @@ import {
 import { type ProductApiDetail, type ProductApiItem } from "@/entities/product/api/product.api";
 import { type Product } from "@/entities/product/model/product.types";
 import { type Review } from "@/entities/review";
+import { getTokopediaStatus } from "@/entities/tokopedia-status/api/get-tokopedia-status";
+import { tokopediaListing } from "@/entities/tokopedia-status/model/tokopedia-status";
 
 import { TrackViewContent } from "@/features/meta-pixel";
 
+import { getMarketplaceLinks } from "@/widgets/marketplace-button";
 import { ProductDetail } from "@/widgets/product-detail";
 
 interface ProductPageProps {
@@ -79,6 +82,7 @@ function toProduct(p: ProductApiItem | ProductApiDetail): Product {
     id: p.id,
     name: p.name,
     slug: p.slug,
+    sku: p.sku,
     category: p.category ?? "",
     price: p.price,
     compareAtPrice: p.compare_at_price,
@@ -132,6 +136,17 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
       images: product.image ? [product.image] : undefined,
     },
   };
+}
+
+/**
+ * "Also on Tokopedia" for a product whose SKU is listed and active there; links
+ * to the shop from admin → Konten Website → Link Marketplace when one is set.
+ */
+async function getTokopediaAvailability(sku: string | undefined): Promise<{ url: string | null } | null> {
+  if (!sku) return null;
+  const [status, links] = await Promise.all([getTokopediaStatus(), getMarketplaceLinks()]);
+  if (!tokopediaListing(status, sku)) return null;
+  return { url: links.find((l) => /tokopedia/i.test(l.name))?.url ?? null };
 }
 
 function ProductJsonLd({ product }: { product: Product }) {
@@ -188,9 +203,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   if (apiProduct) {
     const product = toProduct(apiProduct);
-    const [related, reviews] = await Promise.all([
+    const [related, reviews, tokopedia] = await Promise.all([
       getApiRelated(product.category, product.slug),
       getApiReviews(params.slug),
+      getTokopediaAvailability(product.sku),
     ]);
     return (
       <>
@@ -202,7 +218,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           price={product.price}
           currency={product.currency}
         />
-        <ProductDetail product={product} related={related} reviews={reviews} />
+        <ProductDetail product={product} related={related} reviews={reviews} tokopedia={tokopedia} />
       </>
     );
   }

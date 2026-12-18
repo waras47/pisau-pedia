@@ -126,6 +126,11 @@ const navSections: { title: string; items: NavItem[] }[] = [
         icon: <ContentIcon />,
       },
       {
+        label: "Integrasi Tokopedia",
+        href: "/pisaupedia/admin/tokopedia",
+        icon: <ContentIcon />,
+      },
+      {
         label: "Newsletter",
         href: "/pisaupedia/admin/newsletter",
         icon: <NewsletterIcon />,

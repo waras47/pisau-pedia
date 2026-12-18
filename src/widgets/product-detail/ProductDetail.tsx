@@ -25,6 +25,8 @@ interface ProductDetailProps {
   product: Product;
   related: Product[];
   reviews?: Review[];
+  /** Set when the product is also listed (active) on Tokopedia; url = the shop link, if configured. */
+  tokopedia?: { url: string | null } | null;
 }
 
 const ANGLE_ENTRIES: { key: "front" | "back" | "side" | "top"; label: string }[] = [
@@ -44,7 +46,7 @@ const DEFAULT_CARE_TIPS = [
   "Asah secara berkala dengan whetstone atau honing rod untuk menjaga ketajaman mata pisau.",
 ];
 
-export function ProductDetail({ product, related, reviews = [] }: ProductDetailProps) {
+export function ProductDetail({ product, related, reviews = [], tokopedia = null }: ProductDetailProps) {
   const { formatPrice, locale } = useLocaleCurrency();
   const description = (locale === "en" && product.descriptionEn) ? product.descriptionEn : product.description;
   const galleryLabels =
@@ -174,6 +176,8 @@ export function ProductDetail({ product, related, reviews = [] }: ProductDetailP
 
             <AddToCart product={product} />
 
+            {tokopedia ? <TokopediaNote url={tokopedia.url} /> : null}
+
             {product.highlights?.length ? (
               <ul className="flex flex-col gap-2 border-t border-border pt-6">
                 {product.highlights.map((item) => (
@@ -294,5 +298,30 @@ export function ProductDetail({ product, related, reviews = [] }: ProductDetailP
         ) : null}
       </Container>
     </article>
+  );
+}
+
+function TokopediaNote({ url }: { url: string | null }) {
+  const body = (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/marketplaces/tokopedia.png" alt="" width={20} height={20} className="h-5 w-5" />
+      <span>
+        Tersedia juga di <span className="font-medium text-foreground">Tokopedia</span>
+      </span>
+    </>
+  );
+  return url ? (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex w-fit items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+    >
+      {body}
+      <span aria-hidden="true">↗</span>
+    </a>
+  ) : (
+    <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">{body}</p>
   );
 }

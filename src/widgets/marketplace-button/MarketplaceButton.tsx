@@ -7,7 +7,7 @@ import {
 } from "./marketplace-links";
 import { MarketplaceLinks } from "./MarketplaceLinks";
 
-async function getMarketplaceLinks(): Promise<MarketplaceLink[]> {
+export async function getMarketplaceLinks(): Promise<MarketplaceLink[]> {
   try {
     const res = await fetch(`${env.apiBaseUrl}/site-contents/${MARKETPLACE_LINKS_KEY}`, {
       next: { revalidate: 60 },
