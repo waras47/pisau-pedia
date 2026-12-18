@@ -121,13 +121,23 @@ const navSections: { title: string; items: NavItem[] }[] = [
         icon: <ContentIcon />,
       },
       {
-        label: "OmniToko",
-        href: "/pisaupedia/admin/omnitoko",
-        icon: <ContentIcon />,
+        label: "Newsletter",
+        href: "/pisaupedia/admin/newsletter",
+        icon: <NewsletterIcon />,
       },
+    ],
+  },
+  {
+    title: "Marketplace",
+    items: [
       {
         label: "Integrasi Tokopedia",
         href: "/pisaupedia/admin/tokopedia",
+        icon: <ContentIcon />,
+      },
+      {
+        label: "Integrasi Etsy",
+        href: "/pisaupedia/admin/etsy",
         icon: <ContentIcon />,
       },
       {
@@ -136,9 +146,9 @@ const navSections: { title: string; items: NavItem[] }[] = [
         icon: <PromoIcon />,
       },
       {
-        label: "Newsletter",
-        href: "/pisaupedia/admin/newsletter",
-        icon: <NewsletterIcon />,
+        label: "OmniToko",
+        href: "/pisaupedia/admin/omnitoko",
+        icon: <ContentIcon />,
       },
     ],
   },
