@@ -1060,7 +1060,7 @@ export default function ProductsPage() {
                 <div className="flex flex-col gap-2">
                   <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">Description</span>
                   <p className="text-[11px] leading-relaxed text-gray-400">
-                    Format: baris kosong = paragraf baru · <code># Judul</code> = subjudul · <code>- item</code> = poin · <code>**tebal**</code> = huruf tebal. Huruf besar ditulis langsung.
+                    Format: baris kosong = paragraf baru · <code># Judul</code> = subjudul · <code>- item</code> = poin · <code>**tebal**</code> = huruf tebal. Huruf besar ditulis langsung. Tarik pojok kanan bawah kolom untuk memanjangkan.
                   </p>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="flex flex-col gap-1">
@@ -1314,6 +1314,10 @@ export default function ProductsPage() {
           border-color: #10b981;
           box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.1);
         }
+        textarea.admin-input {
+          resize: vertical;
+          min-height: 6rem;
+        }
         .admin-input::placeholder {
           color: #9ca3af;
         }
@@ -1336,8 +1340,10 @@ function ModalOverlay({ children }: { children: React.ReactNode; onClose: () => 
   // create/edit product form used to discard it. Closing is via the X /
   // Cancel button inside each modal only.
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="animate-fade-in">{children}</div>
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/40 p-4">
+      <div className="flex min-h-full items-center justify-center">
+        <div className="animate-fade-in w-full">{children}</div>
+      </div>
     </div>
   );
 }
