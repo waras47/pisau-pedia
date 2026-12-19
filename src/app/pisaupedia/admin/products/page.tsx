@@ -1059,6 +1059,9 @@ export default function ProductsPage() {
                 {/* Description (bilingual) */}
                 <div className="flex flex-col gap-2">
                   <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">Description</span>
+                  <p className="text-[11px] leading-relaxed text-gray-400">
+                    Format: baris kosong = paragraf baru · <code># Judul</code> = subjudul · <code>- item</code> = poin · <code>**tebal**</code> = huruf tebal. Huruf besar ditulis langsung.
+                  </p>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="flex flex-col gap-1">
                       <span className="text-[10px] font-medium text-blue-500">🇮🇩 Indonesia</span>

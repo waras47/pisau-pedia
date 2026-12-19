@@ -7,6 +7,7 @@ import { ChevronRight } from "lucide-react";
 import { Container } from "@/shared/ui/Container";
 import { InstagramEmbed } from "@/shared/ui/InstagramEmbed";
 import { PlaceholderImage } from "@/shared/ui/PlaceholderImage";
+import { plainFirstParagraph, RichText } from "@/shared/ui/RichText";
 import { SectionHeading } from "@/shared/ui/SectionHeading";
 import { TiktokEmbed } from "@/shared/ui/TiktokEmbed";
 import { YoutubeEmbed } from "@/shared/ui/YoutubeEmbed";
@@ -171,7 +172,7 @@ export function ProductDetail({ product, related, reviews = [], tokopedia = null
             </div>
 
             {description ? (
-              <p className="text-muted-foreground">{description}</p>
+              <p className="text-muted-foreground">{plainFirstParagraph(description)}</p>
             ) : null}
 
             <AddToCart product={product} />
@@ -215,9 +216,13 @@ export function ProductDetail({ product, related, reviews = [], tokopedia = null
 
           {activeTab === "description" ? (
             <div className="flex flex-col gap-6">
-              <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
-                {description ?? "Deskripsi lengkap untuk produk ini akan segera ditambahkan."}
-              </p>
+              {description ? (
+                <RichText text={description} className="max-w-3xl" />
+              ) : (
+                <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
+                  Deskripsi lengkap untuk produk ini akan segera ditambahkan.
+                </p>
+              )}
               {/* YouTube (16:9), TikTok and Instagram Reels (9:16) sit side by side on wide screens. */}
               <div className="flex flex-col flex-wrap gap-6 sm:flex-row sm:items-start">
                 {product.youtubeUrl ? (
@@ -258,9 +263,7 @@ export function ProductDetail({ product, related, reviews = [], tokopedia = null
 
           {activeTab === "care" ? (
             product.careInstructions ? (
-              <p className="max-w-3xl whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
-                {product.careInstructions}
-              </p>
+              <RichText text={product.careInstructions} className="max-w-3xl" />
             ) : (
               <ul className="flex max-w-3xl flex-col gap-2.5">
                 {DEFAULT_CARE_TIPS.map((tip) => (
