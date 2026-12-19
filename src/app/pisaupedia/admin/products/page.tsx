@@ -896,7 +896,7 @@ export default function ProductsPage() {
       {/* Add / Edit Modal */}
       {(modal === "add" || modal === "edit") && (
         <ModalOverlay onClose={() => setModal("closed")}>
-          <div className="w-full max-w-2xl rounded-xl bg-white shadow-2xl">
+          <div className="w-full max-w-5xl rounded-xl bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
               <h2 className="text-lg font-bold text-gray-800">
                 {modal === "edit" ? `Edit: ${editProduct.name}` : duplicateOf ? `Duplicate: ${duplicateOf}` : "Add New Product"}
@@ -1063,20 +1063,20 @@ export default function ProductsPage() {
                     <div className="flex flex-col gap-1">
                       <span className="text-[10px] font-medium text-blue-500">🇮🇩 Indonesia</span>
                       <textarea
-                        rows={3}
+                        rows={14}
                         value={editProduct.description ?? ""}
                         onChange={(e) => updateField("description", e.target.value)}
-                        className="admin-input resize-none"
+                        className="admin-input resize-y leading-relaxed"
                         placeholder="Deskripsi produk (Indonesia)..."
                       />
                     </div>
                     <div className="flex flex-col gap-1">
                       <span className="text-[10px] font-medium text-red-500">🇬🇧 English</span>
                       <textarea
-                        rows={3}
+                        rows={14}
                         value={editProduct.descriptionEn ?? ""}
                         onChange={(e) => updateField("descriptionEn", e.target.value)}
-                        className="admin-input resize-none"
+                        className="admin-input resize-y leading-relaxed"
                         placeholder="Product description (English)..."
                       />
                     </div>
@@ -1086,10 +1086,10 @@ export default function ProductsPage() {
                 {/* Knife Care */}
                 <Field label="Knife Care (perawatan pisau)">
                   <textarea
-                    rows={3}
+                    rows={7}
                     value={editProduct.careInstructions ?? ""}
                     onChange={(e) => updateField("careInstructions", e.target.value)}
-                    className="admin-input resize-none"
+                    className="admin-input resize-y leading-relaxed"
                     placeholder="Kosongkan untuk pakai panduan perawatan umum bawaan situs..."
                   />
                 </Field>
