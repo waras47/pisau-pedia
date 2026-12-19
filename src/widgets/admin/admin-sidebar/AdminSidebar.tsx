@@ -36,6 +36,11 @@ const navSections: { title: string; items: NavItem[] }[] = [
           { label: "Delivered", href: "/pisaupedia/admin/orders?status=delivered" },
         ],
       },
+      {
+        label: "Kasir (POS)",
+        href: "/pisaupedia/admin/pos",
+        icon: <OrderIcon />,
+      },
     ],
   },
   {
