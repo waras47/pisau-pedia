@@ -1342,7 +1342,7 @@ function ModalOverlay({ children }: { children: React.ReactNode; onClose: () => 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/40 p-4">
       <div className="flex min-h-full items-center justify-center">
-        <div className="animate-fade-in w-full">{children}</div>
+        <div className="animate-fade-in flex w-full justify-center">{children}</div>
       </div>
     </div>
   );
