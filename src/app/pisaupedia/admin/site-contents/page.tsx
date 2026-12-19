@@ -20,6 +20,11 @@ import {
   type MarketplaceLink,
   type MarketplaceLinksSetting,
 } from "@/widgets/marketplace-button/marketplace-links";
+import {
+  isHttpUrl as isPartnerUrl,
+  type PartnerLogo,
+  type PartnerLogosSetting,
+} from "@/widgets/partner-logos/partner-logos";
 import { type SalesMapLocation, type SalesMapSetting, toSalesMapPoints } from "@/widgets/world-map/sales-map";
 import { WorldMapSvg } from "@/widgets/world-map/WorldMapSvg";
 
@@ -214,6 +219,22 @@ function marketplaceLinksErrors(value: unknown): string[] {
   return errors;
 }
 
+// Homepage partner logo strip (below the trust badges).
+const defaultPartnerLogos: PartnerLogosSetting = { title_id: "", title_en: "", partners: [] };
+const emptyPartner: PartnerLogo = { name: "", logo: "", url: "" };
+
+function partnerLogosErrors(value: unknown): string[] {
+  const list = (value as Partial<PartnerLogosSetting> | undefined)?.partners ?? [];
+  const errors: string[] = [];
+  list.forEach((p, i) => {
+    if (!p.name?.trim() && !p.logo?.trim() && !p.url?.trim()) return;
+    if (!p.logo?.trim()) errors.push(`upload logo partner ${i + 1}`);
+    if (!p.name?.trim()) errors.push(`isi nama partner ${i + 1}`);
+    if (p.url?.trim() && !isPartnerUrl(p.url)) errors.push(`link partner ${i + 1} harus diawali https://`);
+  });
+  return errors;
+}
+
 function invalidHomepageVideoSlots(value: unknown): number[] {
   if (!Array.isArray(value)) return [];
   return (value as HomepageVideo[]).flatMap((v, i) =>
@@ -236,6 +257,7 @@ const SECTION_KEYS = [
   "instagram_feed",
   "sales_map",
   "marketplace_links",
+  "partner_logos",
   "exchange_rate_override",
 ] as const;
 
@@ -252,6 +274,7 @@ const SECTION_LABELS: Record<SectionKey, string> = {
   instagram_feed: "Instagram Beranda (akun + 4 postingan)",
   sales_map: "Peta Penjualan Dunia (beranda)",
   marketplace_links: "Link Marketplace (tombol di sebelah WhatsApp)",
+  partner_logos: "Logo Partner (beranda)",
   exchange_rate_override: "Kurs Mata Uang (USD/IDR)",
 };
 
@@ -341,6 +364,22 @@ export default function SiteContentsPage() {
           .filter((l) => l.name?.trim() || l.url?.trim())
           .map((l) => ({ name: l.name.trim(), url: l.url.trim() })),
       } satisfies MarketplaceLinksSetting;
+    }
+    if (key === "partner_logos") {
+      const errors = partnerLogosErrors(data[key]);
+      if (errors.length > 0) {
+        showToast(`Partner: ${errors.join(", ")}`, "err");
+        return;
+      }
+      const v = (value as PartnerLogosSetting | undefined) ?? defaultPartnerLogos;
+      // Drop fully empty rows and trim before saving.
+      value = {
+        title_id: v.title_id?.trim() ?? "",
+        title_en: v.title_en?.trim() ?? "",
+        partners: (v.partners ?? [])
+          .filter((p) => p.name?.trim() || p.logo?.trim() || p.url?.trim())
+          .map((p) => ({ name: p.name.trim(), logo: p.logo.trim(), url: p.url?.trim() ?? "" })),
+      } satisfies PartnerLogosSetting;
     }
     if (key === "homepage_videos") {
       const bad = invalidHomepageVideoSlots(data[key]);
@@ -478,6 +517,8 @@ function SectionForm({
       return <SalesMapForm value={(value as SalesMapSetting | undefined) ?? defaultSalesMap} onChange={onChange} />;
     case "marketplace_links":
       return <MarketplaceLinksForm value={(value as MarketplaceLinksSetting | undefined) ?? defaultMarketplaceLinks} onChange={onChange} />;
+    case "partner_logos":
+      return <PartnerLogosForm value={{ ...defaultPartnerLogos, ...(value as Partial<PartnerLogosSetting> | undefined) }} onChange={onChange} />;
     case "exchange_rate_override":
       return <ExchangeRateForm value={(value as ExchangeRateOverride | undefined) ?? defaultExchangeRateOverride} onChange={onChange} />;
   }
@@ -1364,6 +1405,83 @@ function ExchangeRateForm({ value, onChange }: { value: ExchangeRateOverride; on
 /*  Shared components                                                  */
 /* ------------------------------------------------------------------ */
 
+/* ------------------------------------------------------------------ */
+/*  Partner logos                                                      */
+/* ------------------------------------------------------------------ */
+
+function PartnerLogosForm({ value, onChange }: { value: PartnerLogosSetting; onChange: (v: PartnerLogosSetting) => void }) {
+  const partners = value.partners ?? [];
+
+  function setPartners(next: PartnerLogo[]) {
+    onChange({ ...value, partners: next });
+  }
+  function patch(idx: number, p: Partial<PartnerLogo>) {
+    setPartners(partners.map((x, i) => (i === idx ? { ...x, ...p } : x)));
+  }
+  function move(idx: number, dir: -1 | 1) {
+    const to = idx + dir;
+    if (to < 0 || to >= partners.length) return;
+    const next = [...partners];
+    const [item] = next.splice(idx, 1);
+    if (item) next.splice(to, 0, item);
+    setPartners(next);
+  }
+
+  return (
+    <div className="flex flex-col gap-5">
+      <p className="text-xs text-gray-400">
+        Logo partner tampil berjejer di beranda, di bawah bagian keunggulan toko, sesuai urutan di bawah. Logo tampil
+        abu-abu dan berwarna saat disorot. Link opsional: jika diisi, logo bisa diklik ke website partner. Bagian ini
+        tersembunyi selama belum ada logo. Disarankan logo PNG/SVG berlatar transparan.
+      </p>
+      <BilingualField
+        label="Judul bagian (kosong = Partner Kami / Our Partners)"
+        valueId={value.title_id ?? ""}
+        valueEn={value.title_en ?? ""}
+        onChangeId={(v) => onChange({ ...value, title_id: v })}
+        onChangeEn={(v) => onChange({ ...value, title_en: v })}
+      />
+      <div className="flex flex-col gap-3">
+        {partners.length === 0 ? <p className="text-sm italic text-gray-400">Belum ada partner.</p> : null}
+        {partners.map((p, idx) => {
+          const urlBad = !!p.url?.trim() && !isPartnerUrl(p.url);
+          return (
+            <div key={idx} className="rounded-lg border border-gray-100 p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">Partner {idx + 1}</span>
+                <div className="flex items-center gap-1">
+                  <button type="button" disabled={idx === 0} onClick={() => move(idx, -1)} className="rounded px-2 py-1 text-sm text-gray-500 hover:bg-gray-100 disabled:opacity-30" aria-label={`Naikkan partner ${idx + 1}`}>↑</button>
+                  <button type="button" disabled={idx === partners.length - 1} onClick={() => move(idx, 1)} className="rounded px-2 py-1 text-sm text-gray-500 hover:bg-gray-100 disabled:opacity-30" aria-label={`Turunkan partner ${idx + 1}`}>↓</button>
+                  <button type="button" onClick={() => setPartners(partners.filter((_, i) => i !== idx))} className="ml-2 text-xs text-red-500 hover:underline">Hapus</button>
+                </div>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <ImageUploadField label="Logo" value={p.logo} contain onUploaded={(url) => patch(idx, { logo: url })} />
+                <div className="flex flex-col gap-3">
+                  <Field label="Nama partner">
+                    <input type="text" value={p.name} onChange={(e) => patch(idx, { name: e.target.value })} className="sc-input" placeholder="mis. Toko Bushcraft Jaya" />
+                  </Field>
+                  <Field label="Link website (opsional)">
+                    <input type="text" value={p.url} onChange={(e) => patch(idx, { url: e.target.value })} className="sc-input" placeholder="https://..." />
+                    {urlBad ? <p className="text-xs text-red-500">Link harus diawali https://</p> : null}
+                  </Field>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setPartners([...partners, { ...emptyPartner }])}
+          className="w-fit rounded-lg border border-dashed border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 hover:border-emerald-400 hover:text-emerald-600"
+        >
+          + Tambah partner
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function Field({ label, children, full }: { label: string; children: React.ReactNode; full?: boolean }) {
   return (
     <div className={`flex flex-col gap-1.5 ${full ? "sm:col-span-2" : ""}`}>
@@ -1377,10 +1495,13 @@ function ImageUploadField({
   label,
   value,
   onUploaded,
+  contain,
 }: {
   label: string;
   value: string;
   onUploaded: (url: string) => void;
+  /** Show the whole image (logos) instead of a cropped square. */
+  contain?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -1405,7 +1526,7 @@ function ImageUploadField({
       <div className="flex items-center gap-3">
         {value && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={value} alt="" className="h-16 w-16 rounded-lg border border-gray-100 object-cover" />
+          <img src={value} alt="" className={`h-16 rounded-lg border border-gray-100 ${contain ? "w-28 bg-gray-50 object-contain p-1" : "w-16 object-cover"}`} />
         )}
         <button
           type="button"

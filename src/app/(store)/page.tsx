@@ -7,6 +7,7 @@ import { InstagramFeed } from "@/widgets/instagram-feed";
 import { KnivesRow } from "@/widgets/knives-row";
 import { MonthlyPick } from "@/widgets/monthly-pick";
 import { NewArrivals } from "@/widgets/new-arrivals";
+import { PartnerLogos } from "@/widgets/partner-logos";
 import { PromoBanner } from "@/widgets/promo-banner";
 import { Testimonials } from "@/widgets/testimonials";
 import { TrustBadges } from "@/widgets/trust-badges";
@@ -26,6 +27,7 @@ export default function HomePage() {
       <MonthlyPick />
       <NewArrivals />
       <TrustBadges />
+      <PartnerLogos />
       <Testimonials />
       <BrowseCategories />
     </>
