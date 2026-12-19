@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import { apiFetchPaginated } from "@/shared/api/client";
 
-import { etsyEditUrl, type EtsyListing, useEtsyStatus } from "@/entities/etsy-status";
+import { etsyEditUrl, type EtsyListing, fetchEtsyExcluded, useEtsyStatus } from "@/entities/etsy-status";
 import { etsyPrice, formulaLabel, useMarketplacePriceSettings } from "@/entities/marketplace-pricing";
 
 interface WebsiteProduct {
@@ -93,6 +93,7 @@ export default function EtsyIntegrationPage() {
   const [productsError, setProductsError] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [copied, setCopied] = useState("");
+  const [excluded, setExcluded] = useState<string[]>([]);
 
   const loadProducts = useCallback(async () => {
     try {
@@ -105,6 +106,7 @@ export default function EtsyIntegrationPage() {
 
   useEffect(() => {
     void loadProducts();
+    fetchEtsyExcluded().then(setExcluded).catch(() => setExcluded([]));
   }, [loadProducts]);
 
   const kurs =
@@ -127,7 +129,11 @@ export default function EtsyIntegrationPage() {
     [listings, bySku, products, settings, kurs],
   );
   const etsySkus = useMemo(() => new Set(listings.map((l) => l.sku).filter(Boolean)), [listings]);
-  const webOnly = products.filter((p) => p.sku && !etsySkus.has(p.sku.toUpperCase()));
+  const excludedSet = new Set(excluded);
+  const notOnEtsy = products.filter((p) => p.sku && !etsySkus.has(p.sku.toUpperCase()));
+  // Products marked "Tidak dijual di Etsy" on the Produk page are left out.
+  const webOnly = notOnEtsy.filter((p) => !excludedSet.has(p.sku!.toUpperCase()));
+  const excludedCount = notOnEtsy.length - webOnly.length;
   const synced = rows.filter((r) => r.web && !r.l.has_variations);
   const noSku = rows.filter((r) => !r.l.sku);
 
@@ -382,7 +388,11 @@ export default function EtsyIntegrationPage() {
         {productsError ? <p className="p-4 text-sm text-red-500">{productsError}</p> : null}
 
         {filter === "web" ? (
-          <WebOnlyTable products={webOnly} price={(p) => etsyPrice(p.price, settings, kurs)} />
+          <WebOnlyTable
+            products={webOnly}
+            price={(p) => etsyPrice(p.price, settings, kurs)}
+            excludedCount={excludedCount}
+          />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -474,9 +484,11 @@ export default function EtsyIntegrationPage() {
 function WebOnlyTable({
   products,
   price,
+  excludedCount,
 }: {
   products: WebsiteProduct[];
   price: (p: WebsiteProduct) => number;
+  excludedCount: number;
 }) {
   return (
     <div className="overflow-x-auto">
@@ -487,6 +499,9 @@ function WebOnlyTable({
         </Link>{" "}
         (tombol &quot;Kirim ke Etsy&quot;) untuk membuat draf listing otomatis; harga Etsy di bawah adalah
         hasil rumus saat ini.
+        {excludedCount
+          ? ` ${excludedCount} produk lain ditandai "Tidak dijual di Etsy" dan tidak ditampilkan.`
+          : ""}
       </p>
       <table className="w-full text-left text-sm">
         <thead className="text-xs uppercase tracking-wider text-gray-400">

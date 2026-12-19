@@ -1,3 +1,4 @@
+export { ETSY_EXCLUDED_KEY, fetchEtsyExcluded, setEtsyExcluded } from "./api/excluded";
 export {
   ETSY_PUBLISH_QUEUE_KEY,
   type EtsyPublishRequest,

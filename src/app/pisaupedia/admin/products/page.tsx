@@ -19,8 +19,10 @@ import {
   etsyListing,
   type EtsyPublishRequest,
   type EtsyStatus,
+  fetchEtsyExcluded,
   fetchEtsyPublishQueue,
   requestEtsyPublish,
+  setEtsyExcluded,
   useEtsyStatus,
 } from "@/entities/etsy-status";
 import {
@@ -161,6 +163,7 @@ export default function ProductsPage() {
   const { data: etsy, loading: etsyLoading } = useEtsyStatus();
   const [etsyQueue, setEtsyQueue] = useState<EtsyPublishRequest[]>([]);
   const [etsySendingSku, setEtsySendingSku] = useState<string | null>(null);
+  const [etsyExcluded, setEtsyExcludedList] = useState<string[]>([]);
   const searchParams = useSearchParams();
   const [modal, setModal] = useState<ModalMode>("closed");
   const [editProduct, setEditProduct] = useState<Product>(emptyProduct);
@@ -199,7 +202,24 @@ export default function ProductsPage() {
   useEffect(() => {
     fetchTokopediaPublishQueue().then(setPublishQueue).catch(() => setPublishQueue([]));
     fetchEtsyPublishQueue().then(setEtsyQueue).catch(() => setEtsyQueue([]));
+    fetchEtsyExcluded().then(setEtsyExcludedList).catch(() => setEtsyExcludedList([]));
   }, []);
+
+  async function handleToggleEtsyExcluded(p: Product) {
+    if (!p.sku) return;
+    const nowExcluded = etsyExcluded.includes(p.sku.toUpperCase());
+    const ok = window.confirm(
+      nowExcluded
+        ? `Batalkan tanda "Tidak dijual di Etsy" untuk "${p.name}"?\n\nTombol "Kirim ke Etsy" akan muncul lagi.`
+        : `Tandai "${p.name}" sebagai tidak dijual di Etsy?\n\nTombol "Kirim ke Etsy" disembunyikan dan produk tidak muncul di daftar "belum di Etsy". Bisa dibatalkan kapan saja.`,
+    );
+    if (!ok) return;
+    try {
+      setEtsyExcludedList(await setEtsyExcluded(p.sku, !nowExcluded));
+    } catch (err) {
+      alert(err instanceof HttpError ? err.message : "Gagal menyimpan tanda Etsy");
+    }
+  }
 
   async function handleSendToEtsy(p: Product) {
     if (!p.sku) return;
@@ -660,6 +680,8 @@ export default function ProductsPage() {
                     queue={etsyQueue}
                     sending={etsySendingSku === p.sku}
                     onSend={() => handleSendToEtsy(p)}
+                    excluded={etsyExcluded.includes((p.sku ?? "").toUpperCase())}
+                    onToggleExcluded={() => handleToggleEtsyExcluded(p)}
                   />
                 </ChannelBadges>
                 <div className="flex items-center justify-between border-t border-gray-50 pt-3">
@@ -794,6 +816,8 @@ export default function ProductsPage() {
                     queue={etsyQueue}
                     sending={etsySendingSku === p.sku}
                     onSend={() => handleSendToEtsy(p)}
+                    excluded={etsyExcluded.includes((p.sku ?? "").toUpperCase())}
+                    onToggleExcluded={() => handleToggleEtsyExcluded(p)}
                   />
                 </ChannelBadges>
                     </td>
@@ -1554,6 +1578,8 @@ function EtsyBadge({
   queue,
   sending,
   onSend,
+  excluded,
+  onToggleExcluded,
 }: {
   sku?: string;
   etsy: EtsyStatus | null;
@@ -1561,6 +1587,9 @@ function EtsyBadge({
   queue: EtsyPublishRequest[];
   sending: boolean;
   onSend: () => void;
+  /** Marked "Tidak dijual di Etsy": no send button. */
+  excluded: boolean;
+  onToggleExcluded: () => void;
 }) {
   const key = (sku ?? "").trim().toUpperCase();
   if (!key) return null;
@@ -1633,7 +1662,32 @@ function EtsyBadge({
       </>
     );
   }
-  return <SendToEtsyButton label="Kirim ke Etsy" onClick={onSend} />;
+  if (excluded) {
+    return (
+      <button
+        type="button"
+        onClick={onToggleExcluded}
+        className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] text-gray-500 hover:bg-gray-200"
+        title="Ditandai tidak dijual di Etsy. Klik untuk membatalkan tanda ini."
+      >
+        Tidak di Etsy
+      </button>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-0.5">
+      <SendToEtsyButton label="Kirim ke Etsy" onClick={onSend} />
+      <button
+        type="button"
+        onClick={onToggleExcluded}
+        className="rounded-full px-1.5 py-0.5 text-[11px] text-gray-300 hover:bg-gray-100 hover:text-gray-500"
+        title="Tandai: tidak dijual di Etsy (sembunyikan tombol Kirim ke Etsy)"
+        aria-label="Tandai tidak dijual di Etsy"
+      >
+        ✕
+      </button>
+    </span>
+  );
 }
 
 function SendToEtsyButton({ label, onClick }: { label: string; onClick: () => void }) {
