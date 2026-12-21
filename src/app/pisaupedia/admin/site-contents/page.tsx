@@ -208,6 +208,8 @@ function salesMapErrors(value: unknown): string[] {
 // Couriers offered at checkout. Codes match the backend's allow-list (RajaOngkir).
 interface ShippingCouriersSetting {
   couriers: string[];
+  /** Box + wrapping weight added to every parcel (grams). Default 250. */
+  packaging_grams?: number;
 }
 const SHIPPING_COURIER_OPTIONS: { code: string; name: string }[] = [
   { code: "jne", name: "JNE" },
@@ -384,7 +386,12 @@ export default function SiteContentsPage() {
         showToast("Kurir: pilih minimal satu kurir", "err");
         return;
       }
-      value = { couriers: picked } satisfies ShippingCouriersSetting;
+      const pk = (value as ShippingCouriersSetting | undefined)?.packaging_grams;
+      if (pk !== undefined && (!Number.isFinite(pk) || pk < 0 || pk > 5000)) {
+        showToast("Kurir: berat kemasan harus 0–5000 gram", "err");
+        return;
+      }
+      value = { couriers: picked, packaging_grams: pk ?? 250 } satisfies ShippingCouriersSetting;
     }
     if (key === "marketplace_links") {
       const errors = marketplaceLinksErrors(data[key]);
@@ -1042,7 +1049,7 @@ function ShippingCouriersForm({
 }) {
   const picked = value.couriers ?? [];
   function toggle(code: string) {
-    onChange({ couriers: picked.includes(code) ? picked.filter((c) => c !== code) : [...picked, code] });
+    onChange({ ...value, couriers: picked.includes(code) ? picked.filter((c) => c !== code) : [...picked, code] });
   }
   return (
     <div className="flex flex-col gap-4">
@@ -1063,6 +1070,25 @@ function ShippingCouriersForm({
         ))}
       </div>
       <p className="text-xs text-gray-400">{picked.length} kurir aktif.</p>
+      <div className="flex flex-col gap-1 border-t border-gray-100 pt-4">
+        <label className="text-xs font-semibold uppercase tracking-wider text-gray-500" htmlFor="packaging-grams">
+          Berat kemasan per paket (gram)
+        </label>
+        <input
+          id="packaging-grams"
+          type="number"
+          min={0}
+          max={5000}
+          step={10}
+          value={value.packaging_grams ?? 250}
+          onChange={(e) => onChange({ ...value, couriers: picked, packaging_grams: e.target.value === "" ? 0 : Number(e.target.value) })}
+          className="sc-input w-40"
+        />
+        <p className="text-xs text-gray-400">
+          Berat dus, bubble wrap, dan pembungkus. Ditambahkan ke berat pisau saat menghitung ongkir, karena kurir menagih
+          berat paket yang sebenarnya. Bawaan 250 g. Berat minimum yang dikirim ke kurir tetap 1 kg.
+        </p>
+      </div>
     </div>
   );
 }
