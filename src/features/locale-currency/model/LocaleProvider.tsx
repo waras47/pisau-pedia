@@ -6,17 +6,22 @@ import { env } from "@/shared/config/env";
 import { dictionaries, type DictionaryKey, type Locale } from "@/shared/i18n/dictionaries";
 
 const STORAGE_KEY = "pp_locale";
+const CURRENCY_STORAGE_KEY = "pp_currency";
 const DEFAULT_LOCALE: Locale = "id";
 
-type Currency = "USD" | "IDR";
+export type Currency = "USD" | "IDR";
 
+// Until the visitor picks a currency, it follows the language.
 const localeToCurrency: Record<Locale, Currency> = { en: "USD", id: "IDR" };
-const localeToIntl: Record<Locale, string> = { en: "en-US", id: "id-ID" };
+// Each currency is formatted the way its own market writes it ("Rp4.100.000", "$231.25").
+const currencyToIntl: Record<Currency, string> = { USD: "en-US", IDR: "id-ID" };
 
 interface LocaleContextValue {
   locale: Locale;
   currency: Currency;
   setLocale: (locale: Locale) => void;
+  /** Choose the display currency regardless of language; remembered in this browser. */
+  setCurrency: (currency: Currency) => void;
   t: (key: DictionaryKey) => string;
   formatPrice: (amount: number, sourceCurrency: string) => string;
   /** Convert an amount from sourceCurrency into the active display currency (numeric). */
@@ -27,12 +32,17 @@ const LocaleContext = createContext<LocaleContextValue | null>(null);
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
+  const [chosenCurrency, setChosenCurrency] = useState<Currency | null>(null);
   const [rates, setRates] = useState<Record<string, number> | null>(null);
 
   useEffect(() => {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored === "en" || stored === "id") {
       setLocaleState(stored);
+    }
+    const storedCurrency = localStorage.getItem(CURRENCY_STORAGE_KEY);
+    if (storedCurrency === "USD" || storedCurrency === "IDR") {
+      setChosenCurrency(storedCurrency);
     }
   }, []);
 
@@ -57,7 +67,12 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(STORAGE_KEY, next);
   }, []);
 
-  const currency = localeToCurrency[locale];
+  const setCurrency = useCallback((next: Currency) => {
+    setChosenCurrency(next);
+    localStorage.setItem(CURRENCY_STORAGE_KEY, next);
+  }, []);
+
+  const currency = chosenCurrency ?? localeToCurrency[locale];
 
   const t = useCallback(
     (key: DictionaryKey) => dictionaries[locale][key] ?? key,
@@ -82,18 +97,18 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   const formatPrice = useCallback(
     (amount: number, sourceCurrency: string) => {
       const target = currency;
-      return new Intl.NumberFormat(localeToIntl[locale], {
+      return new Intl.NumberFormat(currencyToIntl[target], {
         style: "currency",
         currency: target,
         maximumFractionDigits: target === "IDR" ? 0 : 2,
       }).format(convert(amount, sourceCurrency));
     },
-    [locale, currency, convert],
+    [currency, convert],
   );
 
   const value = useMemo(
-    () => ({ locale, currency, setLocale, t, formatPrice, convert }),
-    [locale, currency, setLocale, t, formatPrice, convert],
+    () => ({ locale, currency, setLocale, setCurrency, t, formatPrice, convert }),
+    [locale, currency, setLocale, setCurrency, t, formatPrice, convert],
   );
 
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;

@@ -20,7 +20,7 @@ import {
 import { type Review, ReviewCard } from "@/entities/review";
 
 import { AddToCart } from "@/features/add-to-cart";
-import { useLocaleCurrency } from "@/features/locale-currency";
+import { CurrencySwitch, useLocaleCurrency } from "@/features/locale-currency";
 
 interface ProductDetailProps {
   product: Product;
@@ -160,7 +160,7 @@ export function ProductDetail({ product, related, reviews = [], tokopedia = null
               )}
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <span className="text-2xl font-semibold">
                 {formatPrice(product.price, product.currency)}
               </span>
@@ -169,6 +169,7 @@ export function ProductDetail({ product, related, reviews = [], tokopedia = null
                   {formatPrice(product.compareAtPrice, product.currency)}
                 </span>
               ) : null}
+              <CurrencySwitch className="ml-auto" />
             </div>
 
             {description ? (
