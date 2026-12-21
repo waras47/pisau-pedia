@@ -20,16 +20,18 @@ export function MarketplaceLinks({ links }: { links: MarketplaceLink[] }) {
             rel="noopener noreferrer"
             title={l.name}
             aria-label={`${t("marketplace_title")} ${l.name}`}
-            className="flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-xl ring-1 ring-black/5 transition-transform hover:scale-105"
+            className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-white shadow-xl ring-1 ring-black/5 transition-transform hover:scale-105"
           >
             {logo ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={logo}
                 alt={l.name}
-                width={36}
-                height={36}
-                className="h-9 w-9 object-contain"
+                width={56}
+                height={56}
+                // Uploaded logos (often a round badge on a wide canvas) fill the
+                // whole button; the built-in Tokopedia/Shopee icons keep their padding.
+                className={l.logo ? "h-full w-full object-cover" : "h-9 w-9 object-contain"}
               />
             ) : (
               <span className="max-w-[3rem] truncate px-1 text-xs font-semibold text-neutral-700">
