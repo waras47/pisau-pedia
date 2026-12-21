@@ -205,6 +205,30 @@ function salesMapErrors(value: unknown): string[] {
   return errors;
 }
 
+// Couriers offered at checkout. Codes match the backend's allow-list (RajaOngkir).
+interface ShippingCouriersSetting {
+  couriers: string[];
+}
+const SHIPPING_COURIER_OPTIONS: { code: string; name: string }[] = [
+  { code: "jne", name: "JNE" },
+  { code: "sicepat", name: "SiCepat" },
+  { code: "jnt", name: "J&T Express" },
+  { code: "tiki", name: "TIKI" },
+  { code: "pos", name: "POS Indonesia" },
+  { code: "ninja", name: "Ninja Xpress" },
+  { code: "ide", name: "ID Express (IDE)" },
+  { code: "sap", name: "SAP Express" },
+  { code: "anteraja", name: "AnterAja" },
+  { code: "lion", name: "Lion Parcel" },
+  { code: "wahana", name: "Wahana" },
+  { code: "sentral", name: "Sentral Cargo" },
+  { code: "ncs", name: "NCS" },
+];
+// Until the admin saves a choice, checkout uses these (same as the backend default).
+const defaultShippingCouriers: ShippingCouriersSetting = {
+  couriers: ["jne", "sicepat", "jnt", "tiki", "pos", "ninja", "ide", "sap"],
+};
+
 // Marketplace shortcuts popup next to the WhatsApp button.
 const defaultMarketplaceLinks: MarketplaceLinksSetting = { links: [] };
 
@@ -258,6 +282,7 @@ const SECTION_KEYS = [
   "sales_map",
   "marketplace_links",
   "partner_logos",
+  "shipping_couriers",
   "exchange_rate_override",
 ] as const;
 
@@ -275,6 +300,7 @@ const SECTION_LABELS: Record<SectionKey, string> = {
   sales_map: "Peta Penjualan Dunia (beranda)",
   marketplace_links: "Link Marketplace (tombol di sebelah WhatsApp)",
   partner_logos: "Logo Partner (beranda)",
+  shipping_couriers: "Kurir Pengiriman (pilihan kurir saat checkout)",
   exchange_rate_override: "Kurs Mata Uang (USD/IDR)",
 };
 
@@ -351,6 +377,14 @@ export default function SiteContentsPage() {
           (l) => l.city?.trim() || l.country?.trim() || l.coords?.trim(),
         ),
       } satisfies SalesMapSetting;
+    }
+    if (key === "shipping_couriers") {
+      const picked = (value as ShippingCouriersSetting | undefined)?.couriers ?? defaultShippingCouriers.couriers;
+      if (picked.length === 0) {
+        showToast("Kurir: pilih minimal satu kurir", "err");
+        return;
+      }
+      value = { couriers: picked } satisfies ShippingCouriersSetting;
     }
     if (key === "marketplace_links") {
       const errors = marketplaceLinksErrors(data[key]);
@@ -519,6 +553,8 @@ function SectionForm({
       return <MarketplaceLinksForm value={(value as MarketplaceLinksSetting | undefined) ?? defaultMarketplaceLinks} onChange={onChange} />;
     case "partner_logos":
       return <PartnerLogosForm value={{ ...defaultPartnerLogos, ...(value as Partial<PartnerLogosSetting> | undefined) }} onChange={onChange} />;
+    case "shipping_couriers":
+      return <ShippingCouriersForm value={(value as ShippingCouriersSetting | undefined) ?? defaultShippingCouriers} onChange={onChange} />;
     case "exchange_rate_override":
       return <ExchangeRateForm value={(value as ExchangeRateOverride | undefined) ?? defaultExchangeRateOverride} onChange={onChange} />;
   }
@@ -993,6 +1029,40 @@ function SalesMapForm({ value, onChange }: { value: SalesMapSetting; onChange: (
           </div>
         </div>
       ) : null}
+    </div>
+  );
+}
+
+function ShippingCouriersForm({
+  value,
+  onChange,
+}: {
+  value: ShippingCouriersSetting;
+  onChange: (v: ShippingCouriersSetting) => void;
+}) {
+  const picked = value.couriers ?? [];
+  function toggle(code: string) {
+    onChange({ couriers: picked.includes(code) ? picked.filter((c) => c !== code) : [...picked, code] });
+  }
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-xs text-gray-400">
+        Centang kurir yang dipakai toko. Hanya kurir yang dicentang yang muncul sebagai pilihan ongkir saat checkout, dan
+        pesanan dengan kurir yang tidak dicentang akan ditolak. Ongkirnya tetap dihitung otomatis. Belum pernah disimpan =
+        8 kurir bawaan (JNE, SiCepat, J&amp;T, TIKI, POS, Ninja, IDE, SAP). Pembayaran di tempat (COD) tidak tersedia.
+      </p>
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {SHIPPING_COURIER_OPTIONS.map((c) => (
+          <label
+            key={c.code}
+            className="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+          >
+            <input type="checkbox" checked={picked.includes(c.code)} onChange={() => toggle(c.code)} className="h-4 w-4 accent-emerald-600" />
+            {c.name}
+          </label>
+        ))}
+      </div>
+      <p className="text-xs text-gray-400">{picked.length} kurir aktif.</p>
     </div>
   );
 }
