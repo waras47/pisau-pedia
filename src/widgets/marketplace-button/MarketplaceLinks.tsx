@@ -11,7 +11,7 @@ export function MarketplaceLinks({ links }: { links: MarketplaceLink[] }) {
   return (
     <div className="fixed bottom-5 right-24 z-40 flex max-w-[calc(100vw-7.5rem)] flex-row flex-wrap-reverse justify-end gap-3">
       {links.map((l) => {
-        const logo = marketplaceLogo(l.name);
+        const logo = marketplaceLogo(l.name, l.logo);
         return (
           <a
             key={`${l.name}-${l.url}`}

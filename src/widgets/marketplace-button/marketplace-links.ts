@@ -6,6 +6,8 @@ export interface MarketplaceLink {
   name: string;
   /** Store page on that marketplace (https://…). */
   url: string;
+  /** Optional uploaded logo; overrides the built-in Tokopedia/Shopee logos. */
+  logo?: string;
 }
 
 export interface MarketplaceLinksSetting {
@@ -33,12 +35,14 @@ export function toMarketplaceLinks(value: unknown): MarketplaceLink[] {
   return list.flatMap((l) => {
     const name = typeof l?.name === "string" ? l.name.trim() : "";
     const url = typeof l?.url === "string" ? l.url.trim() : "";
-    return name && isHttpUrl(url) ? [{ name, url }] : [];
+    const logo = typeof l?.logo === "string" ? l.logo.trim() : "";
+    return name && isHttpUrl(url) ? [logo ? { name, url, logo } : { name, url }] : [];
   });
 }
 
 /** Logos in /public/marketplaces, matched on the name the admin typed. Others show text only. */
-export function marketplaceLogo(name: string): string | null {
+export function marketplaceLogo(name: string, uploaded?: string): string | null {
+  if (uploaded?.trim()) return uploaded.trim();
   if (/tokopedia/i.test(name)) return "/marketplaces/tokopedia.png";
   if (/shopee/i.test(name)) return "/marketplaces/shopee.svg";
   return null;

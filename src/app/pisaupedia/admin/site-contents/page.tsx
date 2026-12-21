@@ -362,7 +362,7 @@ export default function SiteContentsPage() {
       value = {
         links: ((value as MarketplaceLinksSetting | undefined)?.links ?? [])
           .filter((l) => l.name?.trim() || l.url?.trim())
-          .map((l) => ({ name: l.name.trim(), url: l.url.trim() })),
+          .map((l) => ({ name: l.name.trim(), url: l.url.trim(), ...(l.logo?.trim() ? { logo: l.logo.trim() } : {}) })),
       } satisfies MarketplaceLinksSetting;
     }
     if (key === "partner_logos") {
@@ -1014,7 +1014,7 @@ function MarketplaceLinksForm({
     <div className="flex flex-col gap-5">
       <p className="text-xs text-gray-400">
         Logo marketplace tampil berjejer di kanan bawah, di sebelah kiri tombol WhatsApp, sesuai urutan di bawah. Menekan
-        logo membuka toko Anda. Logo otomatis muncul untuk nama Tokopedia dan Shopee; nama lain tampil sebagai teks.
+        logo membuka toko Anda. Logo otomatis muncul untuk nama Tokopedia dan Shopee; untuk marketplace lain (mis. Etsy) upload logonya di kolom Logo, kalau tidak tampil sebagai teks. Logo yang diupload menggantikan logo otomatis.
         Bagian ini tersembunyi selama belum ada link. Perubahan tampil di website paling lambat 1 menit setelah disimpan.
       </p>
       <datalist id="marketplace-suggestions">
@@ -1028,7 +1028,7 @@ function MarketplaceLinksForm({
           const urlBad = !!l.url?.trim() && !isHttpUrl(l.url);
           return (
             <div key={idx} className="flex flex-col gap-1 border-b border-gray-100 pb-2 last:border-b-0">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <div className="w-40 shrink-0 sm:w-48">
                   <input
                     type="text"
@@ -1040,7 +1040,7 @@ function MarketplaceLinksForm({
                     aria-label={`Nama marketplace baris ${idx + 1}`}
                   />
                 </div>
-                <div className="min-w-0 flex-1">
+                <div className="min-w-[14rem] flex-1">
                   <input
                     type="text"
                     value={l.url}
@@ -1050,6 +1050,7 @@ function MarketplaceLinksForm({
                     aria-label={`Link marketplace baris ${idx + 1}`}
                   />
                 </div>
+                <LogoUploadInline value={l.logo ?? ""} onChange={(url) => patchRow(idx, { logo: url })} />
                 <button
                   type="button"
                   onClick={() => onChange({ links: links.filter((_, i) => i !== idx) })}
@@ -1487,6 +1488,53 @@ function Field({ label, children, full }: { label: string; children: React.React
     <div className={`flex flex-col gap-1.5 ${full ? "sm:col-span-2" : ""}`}>
       <label className="text-xs font-semibold uppercase tracking-wider text-gray-500">{label}</label>
       {children}
+    </div>
+  );
+}
+
+/** Small logo picker for a single table-like row (preview + upload/replace + remove). */
+function LogoUploadInline({ value, onChange }: { value: string; onChange: (url: string) => void }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+
+  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      onChange(await uploadImage(file));
+    } catch {
+      alert("Gagal mengupload logo");
+    } finally {
+      setUploading(false);
+      if (inputRef.current) inputRef.current.value = "";
+    }
+  }
+
+  return (
+    <div className="flex shrink-0 items-center gap-2">
+      <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-gray-200 bg-white">
+        {value ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={value} alt="" className="h-7 w-7 object-contain" />
+        ) : (
+          <span className="text-[10px] text-gray-300">logo</span>
+        )}
+      </div>
+      <button
+        type="button"
+        onClick={() => inputRef.current?.click()}
+        disabled={uploading}
+        className="rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs text-gray-600 hover:bg-gray-50 disabled:opacity-40"
+      >
+        {uploading ? "Mengupload..." : value ? "Ganti logo" : "Upload logo"}
+      </button>
+      {value ? (
+        <button type="button" onClick={() => onChange("")} className="text-xs text-gray-400 hover:text-red-500">
+          Hapus
+        </button>
+      ) : null}
+      <input ref={inputRef} type="file" accept="image/*" onChange={handleFile} className="hidden" />
     </div>
   );
 }
