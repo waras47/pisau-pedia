@@ -10,7 +10,7 @@ import { Logo } from "@/shared/ui/Logo";
 
 import { useAuth } from "@/features/auth/model/AuthProvider";
 import { CartButton } from "@/features/cart";
-import { LocaleToggle } from "@/features/locale-currency";
+import { CurrencySwitch, LocaleToggle } from "@/features/locale-currency";
 import { SearchModal } from "@/features/search";
 import { ThemeToggle } from "@/features/theme-toggle";
 
@@ -117,6 +117,7 @@ export function Header() {
             </Link>
           )}
           <div className="hidden items-center sm:flex">
+            <CurrencySwitch compact className="mr-1" />
             <LocaleToggle />
             <ThemeToggle />
           </div>

@@ -38,6 +38,37 @@ function InternationalShippingNotice() {
   );
 }
 
+// Shown while prices are displayed in USD: the website checkout charges in
+// IDR, so USD buyers pay by PayPal invoice arranged with the admin.
+function PaypalNotice() {
+  const { t, currency, formatPrice, locale } = useLocaleCurrency();
+  const contact = useStoreContact();
+  const { items, subtotal } = useCart();
+  if (currency !== "USD") return null;
+
+  const cartCurrency = items[0]?.currency ?? "IDR";
+  const lines = items.map((it) => `- ${it.quantity}x ${it.name} (${formatPrice(it.price * it.quantity, it.currency)})`);
+  const message =
+    locale === "id"
+      ? ["Halo Pisaupedia, saya ingin membayar dalam USD lewat PayPal untuk pesanan ini:", ...lines, `Subtotal: ${formatPrice(subtotal, cartCurrency)}`]
+      : ["Hello Pisaupedia, I'd like to pay in USD via PayPal for this order:", ...lines, `Subtotal: ${formatPrice(subtotal, cartCurrency)}`];
+
+  return (
+    <div className="mb-6 border border-[#003087]/20 bg-[#003087]/[0.04] p-4">
+      <p className="text-sm font-semibold text-foreground">{t("paypal_title")}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{t("paypal_body")}</p>
+      <a
+        href={whatsappLink(contact, items.length ? message.join("\n") : message[0])}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+      >
+        <MessageCircle size={16} /> {t("paypal_cta")}
+      </a>
+    </div>
+  );
+}
+
 function OrderSummary() {
   const { items, subtotal } = useCart();
   const { formatPrice, convert, currency: displayCurrency, t } = useLocaleCurrency();
@@ -113,6 +144,7 @@ export default function CheckoutPage() {
         <Container className="grid gap-12 lg:grid-cols-2">
           <div>
             <h1 className="mb-8 font-display text-3xl font-semibold tracking-tightest">Checkout</h1>
+            <PaypalNotice />
             <InternationalShippingNotice />
             <CheckoutForm />
           </div>

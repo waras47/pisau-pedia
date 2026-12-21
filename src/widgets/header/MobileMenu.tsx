@@ -9,7 +9,7 @@ import { IconButton } from "@/shared/ui/IconButton";
 
 import { mainNav } from "@/entities/navigation";
 
-import { LocaleToggle } from "@/features/locale-currency";
+import { CurrencySwitch, LocaleToggle } from "@/features/locale-currency";
 import { ThemeToggle } from "@/features/theme-toggle";
 
 interface MobileMenuProps {
@@ -122,6 +122,7 @@ export function MobileMenu({ open, onClose, onSearchClick }: MobileMenuProps) {
           </button>
           <div className="mt-2 flex items-center justify-between">
             <LocaleToggle />
+            <CurrencySwitch />
             <ThemeToggle />
           </div>
         </div>

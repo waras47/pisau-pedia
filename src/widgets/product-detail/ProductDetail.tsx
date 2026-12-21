@@ -18,6 +18,7 @@ import {
   RatingStars,
 } from "@/entities/product";
 import { type Review, ReviewCard } from "@/entities/review";
+import { useStoreContact, whatsappLink } from "@/entities/store-contact";
 
 import { AddToCart } from "@/features/add-to-cart";
 import { CurrencySwitch, useLocaleCurrency } from "@/features/locale-currency";
@@ -171,6 +172,7 @@ export function ProductDetail({ product, related, reviews = [], tokopedia = null
               ) : null}
               <CurrencySwitch className="ml-auto" />
             </div>
+            <PaypalNote productName={product.name} />
 
             {description ? (
               <p className="text-muted-foreground">{plainFirstParagraph(description)}</p>
@@ -327,5 +329,30 @@ function TokopediaNote({ url }: { url: string | null }) {
     </a>
   ) : (
     <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">{body}</p>
+  );
+}
+
+/** One-line hint under the price while USD is selected; the checkout charges in IDR. */
+function PaypalNote({ productName }: { productName: string }) {
+  const { currency, t, locale } = useLocaleCurrency();
+  const contact = useStoreContact();
+  if (currency !== "USD") return null;
+  return (
+    <p className="-mt-2 text-sm text-muted-foreground">
+      {t("paypal_short")}{" "}
+      <a
+        href={whatsappLink(
+          contact,
+          locale === "id"
+            ? `Halo Pisaupedia, saya ingin membeli ${productName} dan membayar dalam USD lewat PayPal.`
+            : `Hello Pisaupedia, I'd like to buy the ${productName} and pay in USD via PayPal.`,
+        )}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-medium text-accent hover:underline"
+      >
+        {t("paypal_cta")}
+      </a>
+    </p>
   );
 }

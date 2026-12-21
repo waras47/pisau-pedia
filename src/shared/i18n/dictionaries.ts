@@ -19,6 +19,12 @@ const en = {
   checkout_intl_notice_title: "Shipping outside Indonesia?",
   checkout_intl_notice_body:
     "Our checkout only calculates shipping within Indonesia. Please contact our admin on WhatsApp or email first to arrange international shipping and confirm the cost before you order.",
+  paypal_title: "Pay in USD with PayPal",
+  paypal_body:
+    "Prefer to pay in US dollars? We accept PayPal. Chat with our admin on WhatsApp and we'll send you a PayPal invoice for your order.",
+  paypal_short: "USD payment via PayPal is available.",
+  paypal_cta: "Chat admin on WhatsApp",
+  currency_label: "Currency",
 
   // Hero (homepage)
   hero_eyebrow: "The heart of your kitchen",
@@ -311,6 +317,12 @@ const id = {
   checkout_intl_notice_title: "Pengiriman ke luar negeri?",
   checkout_intl_notice_body:
     "Sistem checkout kami hanya menghitung ongkir dalam Indonesia. Silakan hubungi admin kami via WhatsApp atau email dulu untuk mengatur pengiriman internasional dan konfirmasi biayanya sebelum kamu pesan.",
+  paypal_title: "Bayar dalam USD lewat PayPal",
+  paypal_body:
+    "Ingin membayar dalam dolar AS? Kami menerima PayPal. Chat admin kami via WhatsApp, kami kirimkan tagihan PayPal untuk pesananmu.",
+  paypal_short: "Pembayaran USD bisa via PayPal.",
+  paypal_cta: "Chat admin via WhatsApp",
+  currency_label: "Mata uang",
 
   // Hero (homepage)
   hero_eyebrow: "Jantung dapur Anda",

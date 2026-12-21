@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
+import Link from "next/link";
+
+import { Container } from "@/shared/ui/Container";
 
 import { mainNav } from "@/entities/navigation";
-import { Container } from "@/shared/ui/Container";
 
 export function MegaMenu() {
   const [openLabel, setOpenLabel] = useState<string | null>(null);

@@ -1,6 +1,7 @@
 "use client";
 
 import { Container } from "@/shared/ui/Container";
+
 import { useLocaleCurrency } from "@/features/locale-currency/model/LocaleProvider";
 
 export function AnnouncementBar() {

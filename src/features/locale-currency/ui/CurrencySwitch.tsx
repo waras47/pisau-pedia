@@ -39,14 +39,18 @@ const OPTIONS: { value: Currency; flag: () => JSX.Element }[] = [
 ];
 
 /** Segmented IDR / USD switch; the choice applies to every price on the site. */
-export function CurrencySwitch({ className }: { className?: string }) {
-  const { currency, setCurrency, locale } = useLocaleCurrency();
+export function CurrencySwitch({ className, compact }: { className?: string; compact?: boolean }) {
+  const { currency, setCurrency, t } = useLocaleCurrency();
 
   return (
     <div
       role="radiogroup"
-      aria-label={locale === "id" ? "Mata uang" : "Currency"}
-      className={cn("inline-flex items-center gap-1 rounded-full border border-border bg-surface p-1", className)}
+      aria-label={t("currency_label")}
+      className={cn(
+        "inline-flex items-center rounded-full border border-border bg-surface",
+        compact ? "gap-0.5 p-0.5" : "gap-1 p-1",
+        className,
+      )}
     >
       {OPTIONS.map(({ value, flag: Flag }) => {
         const active = currency === value;
@@ -58,11 +62,12 @@ export function CurrencySwitch({ className }: { className?: string }) {
             aria-checked={active}
             onClick={() => setCurrency(value)}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold tracking-wide transition-colors duration-200",
+              "inline-flex items-center rounded-full font-semibold tracking-wide transition-colors duration-200",
+              compact ? "gap-1 px-1.5 py-0.5 text-[11px]" : "gap-1.5 px-2.5 py-1 text-xs",
               active ? "bg-foreground text-background shadow-sm" : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >
-            <span className="h-4 w-4 overflow-hidden rounded-full ring-1 ring-black/10">
+            <span className={cn("overflow-hidden rounded-full ring-1 ring-black/10", compact ? "h-3.5 w-3.5" : "h-4 w-4")}>
               <Flag />
             </span>
             {value}
