@@ -14,13 +14,14 @@ export type Currency = "USD" | "IDR";
 // Until the visitor picks a currency, it follows the language.
 const localeToCurrency: Record<Locale, Currency> = { en: "USD", id: "IDR" };
 // Each currency is formatted the way its own market writes it ("Rp4.100.000", "$231.25").
+const currencyToLocale: Record<Currency, Locale> = { USD: "en", IDR: "id" };
 const currencyToIntl: Record<Currency, string> = { USD: "en-US", IDR: "id-ID" };
 
 interface LocaleContextValue {
   locale: Locale;
   currency: Currency;
   setLocale: (locale: Locale) => void;
-  /** Choose the display currency regardless of language; remembered in this browser. */
+  /** Choose the display currency; the language follows ($ → English, Rp → Indonesian). Remembered in this browser. */
   setCurrency: (currency: Currency) => void;
   t: (key: DictionaryKey) => string;
   formatPrice: (amount: number, sourceCurrency: string) => string;
@@ -43,6 +44,8 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     const storedCurrency = localStorage.getItem(CURRENCY_STORAGE_KEY);
     if (storedCurrency === "USD" || storedCurrency === "IDR") {
       setChosenCurrency(storedCurrency);
+      // One switch drives both: language always follows the saved currency.
+      setLocaleState(currencyToLocale[storedCurrency]);
     }
   }, []);
 
@@ -67,10 +70,12 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(STORAGE_KEY, next);
   }, []);
 
+  // One switch for both: $ → English, Rp → Indonesian.
   const setCurrency = useCallback((next: Currency) => {
     setChosenCurrency(next);
     localStorage.setItem(CURRENCY_STORAGE_KEY, next);
-  }, []);
+    setLocale(currencyToLocale[next]);
+  }, [setLocale]);
 
   const currency = chosenCurrency ?? localeToCurrency[locale];
 

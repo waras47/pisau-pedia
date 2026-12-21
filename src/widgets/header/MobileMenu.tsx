@@ -9,7 +9,7 @@ import { IconButton } from "@/shared/ui/IconButton";
 
 import { mainNav } from "@/entities/navigation";
 
-import { CurrencySwitch, LocaleToggle } from "@/features/locale-currency";
+import { CurrencySwitch } from "@/features/locale-currency";
 import { ThemeToggle } from "@/features/theme-toggle";
 
 interface MobileMenuProps {
@@ -121,7 +121,6 @@ export function MobileMenu({ open, onClose, onSearchClick }: MobileMenuProps) {
             Cari
           </button>
           <div className="mt-2 flex items-center justify-between">
-            <LocaleToggle />
             <CurrencySwitch />
             <ThemeToggle />
           </div>
