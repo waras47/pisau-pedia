@@ -75,6 +75,18 @@ function RupiahInput({
   );
 }
 
+/** Square product thumbnail with a neutral placeholder when there is no photo. */
+function Thumb({ src, className = "" }: { src: string | null; className?: string }) {
+  return (
+    <div className={`shrink-0 overflow-hidden rounded-md bg-gray-100 ${className}`}>
+      {src ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
+      ) : null}
+    </div>
+  );
+}
+
 export default function PosPage() {
   const [tab, setTab] = useState<"sell" | "history">("sell");
   const [toast, setToast] = useState<{ msg: string; type: "ok" | "err" } | null>(null);
@@ -285,50 +297,45 @@ function SellTab({
             Produk tidak ditemukan.
           </p>
         ) : (
-          <div className="grid max-h-[70vh] grid-cols-2 gap-3 overflow-y-auto pr-1 sm:grid-cols-3 xl:grid-cols-4">
+          <ul className="grid max-h-[70vh] grid-cols-1 gap-2 overflow-y-auto pr-1 md:grid-cols-2">
             {filtered.map((p) => {
               const left = p.stock - inCart(p.id);
               const disabled = left <= 0;
+              const qty = inCart(p.id);
               return (
-                <button
-                  key={p.id}
-                  type="button"
-                  disabled={disabled}
-                  onClick={() => addToCart(p)}
-                  className="flex flex-col overflow-hidden rounded-lg border border-gray-100 text-left transition hover:border-emerald-400 hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <div className="aspect-square w-full bg-gray-50">
-                    {p.image ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={p.image}
-                        alt=""
-                        loading="lazy"
-                        className="h-full w-full object-cover"
-                      />
+                <li key={p.id}>
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => addToCart(p)}
+                    className="relative flex w-full items-center gap-3 rounded-lg border border-gray-100 p-2 text-left transition hover:border-emerald-400 hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Thumb src={p.image} className="h-16 w-16" />
+                    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span className="line-clamp-2 text-sm font-medium leading-snug text-gray-800">
+                        {p.name}
+                      </span>
+                      <span className="text-[11px] text-gray-400">{p.sku ?? "tanpa SKU"}</span>
+                      <div className="mt-0.5 flex items-baseline justify-between gap-2">
+                        <span className="text-sm font-semibold text-gray-800">
+                          {formatRupiah(p.price)}
+                        </span>
+                        <span className={`text-[11px] ${left <= 0 ? "text-red-500" : "text-gray-500"}`}>
+                          {p.stock <= 0 ? "Stok habis" : `Stok ${left}`}
+                          {!p.is_active ? " · nonaktif" : ""}
+                        </span>
+                      </div>
+                    </div>
+                    {qty > 0 ? (
+                      <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-500 px-1 text-[11px] font-semibold text-white">
+                        {qty}
+                      </span>
                     ) : null}
-                  </div>
-                  <div className="flex flex-1 flex-col gap-0.5 p-2">
-                    <span className="line-clamp-2 text-xs font-medium text-gray-700">
-                      {p.name}
-                    </span>
-                    <span className="text-[10px] text-gray-400">
-                      {p.sku ?? "tanpa SKU"}
-                    </span>
-                    <span className="mt-auto text-sm font-semibold text-gray-800">
-                      {formatRupiah(p.price)}
-                    </span>
-                    <span
-                      className={`text-[11px] ${left <= 0 ? "text-red-500" : "text-gray-500"}`}
-                    >
-                      {p.stock <= 0 ? "Stok habis" : `Stok ${left}`}
-                      {!p.is_active ? " · nonaktif" : ""}
-                    </span>
-                  </div>
-                </button>
+                  </button>
+                </li>
               );
             })}
-          </div>
+          </ul>
         )}
       </div>
 
@@ -346,9 +353,12 @@ function SellTab({
             {cart.map((l) => (
               <li key={l.product.id} className="flex flex-col gap-2 py-3">
                 <div className="flex items-start justify-between gap-2">
-                  <span className="text-sm font-medium text-gray-700">
-                    {l.product.name}
-                  </span>
+                  <div className="flex min-w-0 items-center gap-2">
+                    <Thumb src={l.product.image} className="h-10 w-10" />
+                    <span className="text-sm font-medium text-gray-700">
+                      {l.product.name}
+                    </span>
+                  </div>
                   <button
                     type="button"
                     onClick={() => setQty(l.product.id, 0)}
