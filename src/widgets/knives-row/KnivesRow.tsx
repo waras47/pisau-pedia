@@ -7,6 +7,7 @@ import { KNIFE_TYPE_SLUGS, ProductCard } from "@/entities/product";
 import { type ProductApiItem } from "@/entities/product/api/product.api";
 
 import { KnivesRowHeading } from "./KnivesRowHeading";
+import { KnivesRowViewAll } from "./KnivesRowViewAll";
 
 // Two rows of the 4-column desktop grid; the full list lives on /collections/knives.
 const ROW_LIMIT = 8;
@@ -68,6 +69,8 @@ export async function KnivesRow() {
             </div>
           ))}
         </div>
+
+        <KnivesRowViewAll />
       </Container>
     </section>
   );
