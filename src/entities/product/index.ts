@@ -4,13 +4,21 @@ export {
   getRelatedProducts,
 } from "./lib/get-product";
 export {
+  compareFacetOptions,
+  FACET_KEYS,
+  type FacetKey,
+  facetOptionLabel,
+  type ProductFacets,
+  productFacets,
+} from "./model/knife-facets";
+export { KNIFE_TYPE_SLUGS } from "./model/knife-types";
+export {
   accessories,
   featuredProducts,
   japaneseKnives,
   monthlyPick,
   newArrivals,
 } from "./model/product.data";
-export { KNIFE_TYPE_SLUGS } from "./model/knife-types";
 export {
   type Product,
   type ProductAngleImages,

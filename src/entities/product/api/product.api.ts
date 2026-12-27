@@ -17,6 +17,8 @@ export interface ProductApiItem {
   rating: number;
   review_count: number;
   image?: string;
+  /** Listings include specs so the storefront filter sidebar can work client-side. */
+  specs?: { label: string; value: string }[];
 }
 
 export type ProductImageAngle = "front" | "back" | "side" | "top";

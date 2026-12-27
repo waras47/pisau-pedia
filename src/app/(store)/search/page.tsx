@@ -38,6 +38,7 @@ function toProduct(p: ProductApiItem): Product {
     stock: p.stock,
     weight: p.weight,
     image: p.image,
+    specs: p.specs,
   };
 }
 

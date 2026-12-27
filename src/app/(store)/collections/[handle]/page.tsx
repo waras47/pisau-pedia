@@ -112,7 +112,9 @@ function toProduct(p: ProductApiItem): Product {
     reviewCount: p.review_count,
     maker: p.maker,
     badge: p.badge as Product["badge"],
+    stock: p.stock,
     image: p.image,
+    specs: p.specs,
   };
 }
 
