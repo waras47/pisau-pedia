@@ -43,7 +43,6 @@ const TEXT = {
       steel: "Steel",
       handle: "Handle",
       brand: "Brand",
-      material: "Handle Material",
       category: "Category",
       stock: "Availability",
     } satisfies Record<GroupKey, string>,
@@ -69,7 +68,6 @@ const TEXT = {
       steel: "Baja",
       handle: "Handle",
       brand: "Merek",
-      material: "Material Handle",
       category: "Kategori",
       stock: "Ketersediaan",
     } satisfies Record<GroupKey, string>,
@@ -91,7 +89,6 @@ const PARAM: Record<GroupKey, string> = {
   steel: "steel",
   handle: "handle",
   brand: "brand",
-  material: "material",
   category: "category",
   stock: "availability",
 };

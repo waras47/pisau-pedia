@@ -5,7 +5,7 @@ import { type Product, type ProductSpec } from "./product.types";
 // "Curly Wood with Ebony Ferule", "High Speed Steel (HSS)", …), so every
 // facet normalises the raw value into a small set of canonical options.
 
-export type FacetKey = "shape" | "length" | "steel" | "handle" | "brand" | "material";
+export type FacetKey = "shape" | "length" | "steel" | "handle" | "brand";
 
 export const FACET_KEYS: readonly FacetKey[] = [
   "shape",
@@ -13,7 +13,6 @@ export const FACET_KEYS: readonly FacetKey[] = [
   "steel",
   "handle",
   "brand",
-  "material",
 ];
 
 function findSpec(specs: ProductSpec[] | undefined, labels: string[]): string | undefined {
@@ -110,49 +109,22 @@ function steelOf(p: Product): string | undefined {
   return /mono/i.test(raw) ? "Mono Steel" : titleCase(raw);
 }
 
+// Three handle groups only: Wa, Western (incl. full tang), and everything
+// else (hybrid, custom, …) as "Hybrid (Other)".
 function handleOf(p: Product): string | undefined {
   const raw = findSpec(p.specs, ["Handle Type", "Handle"]);
   if (!raw) return undefined;
-  if (/hybrid/i.test(raw)) return "Hybrid Handle";
-  if (/full\s*tang|western|yo[\s-]?handle/i.test(raw)) return "Western / Full Tang";
-  if (/\bwa\b|japanese|octagon/i.test(raw)) return "Wa (Japanese) Handle";
-  return titleCase(raw);
+  if (/hybrid/i.test(raw)) return "Hybrid (Other)";
+  if (/full\s*tang|western|yo[\s-]?handle/i.test(raw)) return "Western";
+  if (/\bwa\b|japanese|octagon/i.test(raw)) return "Wa Handle";
+  return "Hybrid (Other)";
 }
+
+const HANDLE_ORDER = ["Wa Handle", "Western", "Hybrid (Other)"];
 
 function brandOf(p: Product): string | undefined {
   const maker = p.maker?.trim();
   return maker ? maker : undefined;
-}
-
-const MATERIAL_KEYWORDS: Rule[] = [
-  [/curly/i, "Curly Wood"],
-  [/ebony/i, "Ebony"],
-  [/teak/i, "Teakwood"],
-  [/ambo[iy]na|ambo[iy]a/i, "Amboina"],
-  [/r[eo]+sewood|sono/i, "Rosewood"],
-  [/micarta/i, "Micarta"],
-  [/wenge/i, "Wenge"],
-  [/cherry/i, "Cherry Wood"],
-  [/beech/i, "Beech Wood"],
-  [/walnut/i, "Walnut"],
-  [/maple/i, "Maple"],
-  [/\bg[\s-]?10\b/i, "G10"],
-  [/resin|acrylic/i, "Resin"],
-  [/horn/i, "Buffalo Horn"],
-];
-
-// The main handle material is whichever known material is mentioned first:
-// "Curly Wood with Ebony Ferule" → Curly Wood, "Ebony with Buffalo Horn
-// Ferule" → Ebony.
-function materialOf(p: Product): string | undefined {
-  const raw = findSpec(p.specs, ["Handle Materials", "Handle Material"]);
-  if (!raw) return undefined;
-  let best: { index: number; label: string } | undefined;
-  for (const [re, label] of MATERIAL_KEYWORDS) {
-    const index = raw.search(re);
-    if (index >= 0 && (!best || index < best.index)) best = { index, label };
-  }
-  return best?.label ?? titleCase(raw);
 }
 
 const EXTRACTORS: Record<FacetKey, (p: Product) => string | undefined> = {
@@ -161,7 +133,6 @@ const EXTRACTORS: Record<FacetKey, (p: Product) => string | undefined> = {
   steel: steelOf,
   handle: handleOf,
   brand: brandOf,
-  material: materialOf,
 };
 
 export type ProductFacets = Partial<Record<FacetKey, string>>;
@@ -187,5 +158,6 @@ export function compareFacetOptions(key: FacetKey, a: string, b: string): number
     const ib = LENGTH_BUCKETS.findIndex((x) => x.value === b);
     return ia - ib;
   }
+  if (key === "handle") return HANDLE_ORDER.indexOf(a) - HANDLE_ORDER.indexOf(b);
   return a.localeCompare(b);
 }
