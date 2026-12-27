@@ -24,14 +24,12 @@ interface CategoryApiItem {
 // "knives", "sharpening", and "accessories" are storefront-level groupings
 // used in nav/footer/hero links — they don't map 1:1 to a single category
 // row. Sharpening has no product category at all (it's a service, handled by
-// /pages/sharpening-repairs), "accessories" aggregates the generic
-// "aksesoris" bucket plus every accessory sub-category split out of it, and
+// /pages/sharpening-repairs), "accessories" aggregates every accessory
+// category (cutting boards, bags, scissors, peelers, chopsticks), and
 // "knives" aggregates every knife-type category (KNIFE_TYPE_SLUGS).
 const ACCESSORY_SLUGS = [
-  "aksesoris",
   "cutting-boards",
   "knife-bags",
-  "knife-holders",
   "scissors",
   "peelers",
   "chopsticks",

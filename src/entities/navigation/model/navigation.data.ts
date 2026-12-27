@@ -24,6 +24,9 @@ export const mainNav: NavItem[] = [
           { label: "Honesuki — Deboning", href: "/collections/honesuki" },
           { label: "Kiritsuke", href: "/collections/kiritsuke" },
           { label: "Taiwan Tuna", href: "/collections/taiwan" },
+          { label: "Sakimaru", href: "/collections/sakimaru" },
+          { label: "Bread Knives", href: "/collections/bread" },
+          { label: "Outdoor & Butcher Knife", href: "/collections/outdoor-knife" },
         ],
       },
       {
@@ -68,7 +71,6 @@ export const mainNav: NavItem[] = [
         links: [
           { label: "Stone Holders", href: "/collections/stone-holders" },
           { label: "Leather Strops", href: "/collections/strops" },
-          { label: "Honing Rods", href: "/collections/honing-rods" },
         ],
       },
       {
@@ -89,7 +91,6 @@ export const mainNav: NavItem[] = [
         links: [
           { label: "Cutting Boards", href: "/collections/cutting-boards" },
           { label: "Knife Bags & Rolls", href: "/collections/knife-bags" },
-          { label: "Knife Holders", href: "/collections/knife-holders" },
         ],
       },
       {

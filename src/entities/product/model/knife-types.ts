@@ -13,6 +13,7 @@ export const KNIFE_TYPE_SLUGS = [
   "honesuki",
   "kiritsuke",
   "taiwan",
-  "santoku",
-  "nakiri",
+  "sakimaru",
+  "bread",
+  "outdoor-knife",
 ] as const;
