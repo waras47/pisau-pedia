@@ -1,6 +1,7 @@
 import { type Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { fetchApiOrNull } from "@/shared/api/server-fetch";
 import { env } from "@/shared/config/env";
 import { siteConfig } from "@/shared/config/site.config";
 
@@ -29,10 +30,7 @@ interface ProductPageProps {
 // the static catalog for the original demo/configurator products that were
 // never migrated to the database.
 async function getApiProduct(slug: string): Promise<ProductApiDetail | null> {
-  const res = await fetch(`${env.apiBaseUrl}/products/${slug}`, { cache: "no-store" });
-  if (!res.ok) return null;
-  const json = await res.json();
-  return json.data as ProductApiDetail;
+  return (await fetchApiOrNull(`/products/${slug}`)) as ProductApiDetail | null;
 }
 
 async function getApiReviews(slug: string): Promise<Review[]> {

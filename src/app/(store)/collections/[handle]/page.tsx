@@ -1,7 +1,7 @@
 import { type Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
-import { env } from "@/shared/config/env";
+import { fetchApiOrNull } from "@/shared/api/server-fetch";
 
 import { type ProductApiItem } from "@/entities/product/api/product.api";
 import { KNIFE_TYPE_SLUGS } from "@/entities/product/model/knife-types";
@@ -50,10 +50,7 @@ interface CollectionApiItem {
 }
 
 async function getCollection(slug: string): Promise<CollectionApiItem | null> {
-  const res = await fetch(`${env.apiBaseUrl}/collections/${slug}`, { cache: "no-store" });
-  if (!res.ok) return null;
-  const json = await res.json();
-  return json.data as CollectionApiItem;
+  return (await fetchApiOrNull(`/collections/${slug}`)) as CollectionApiItem | null;
 }
 
 // "Bestsellers" / "New Arrivals" / "On Sale" aren't categories either — they
@@ -72,19 +69,12 @@ function resolveCategorySlug(handle: string): string {
 }
 
 async function getCategory(slug: string): Promise<CategoryApiItem | null> {
-  const res = await fetch(`${env.apiBaseUrl}/categories/${slug}`, { cache: "no-store" });
-  if (!res.ok) return null;
-  const json = await res.json();
-  return json.data as CategoryApiItem;
+  return (await fetchApiOrNull(`/categories/${slug}`)) as CategoryApiItem | null;
 }
 
 async function getProductsInCategory(slug: string): Promise<ProductApiItem[]> {
-  const res = await fetch(`${env.apiBaseUrl}/products?category=${slug}&per_page=50`, {
-    cache: "no-store",
-  });
-  if (!res.ok) return [];
-  const json = await res.json();
-  return json.data as ProductApiItem[];
+  const data = await fetchApiOrNull(`/products?category=${slug}&per_page=50`);
+  return (data ?? []) as ProductApiItem[];
 }
 
 async function getProductsInCategories(slugs: readonly string[]): Promise<ProductApiItem[]> {
@@ -93,10 +83,7 @@ async function getProductsInCategories(slugs: readonly string[]): Promise<Produc
 }
 
 async function getAllProducts(): Promise<ProductApiItem[]> {
-  const res = await fetch(`${env.apiBaseUrl}/products?per_page=50`, { cache: "no-store" });
-  if (!res.ok) return [];
-  const json = await res.json();
-  return json.data as ProductApiItem[];
+  return ((await fetchApiOrNull("/products?per_page=50")) ?? []) as ProductApiItem[];
 }
 
 function toProduct(p: ProductApiItem): Product {
@@ -139,6 +126,12 @@ export async function generateMetadata({ params }: CollectionPageProps): Promise
   const badgeView = BADGE_VIEWS[params.handle];
   if (badgeView) {
     return { title: `${badgeView.title} — Pisau Pedia`, description: badgeView.description };
+  }
+  if (params.handle === "sale") {
+    return {
+      title: "On Sale — Pisau Pedia",
+      description: "Selected knives and accessories at a reduced price, while stock lasts.",
+    };
   }
   if (params.handle === "bestsellers") {
     return {
@@ -218,8 +211,8 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
   }
 
   if (params.handle === "bestsellers") {
-    const res = await fetch(`${env.apiBaseUrl}/products?per_page=50&sort=bestseller`, { cache: "no-store" });
-    const products: ProductApiItem[] = res.ok ? (await res.json()).data : [];
+    const data = await fetchApiOrNull("/products?per_page=50&sort=bestseller");
+    const products = (data ?? []) as ProductApiItem[];
     return (
       <CollectionListing
         title="Bestsellers"
