@@ -88,6 +88,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   return {
     title: `${category.name.id} — Pisau Pedia`,
     description: category.description.id,
+    alternates: { canonical: `/blogs/${encodeURIComponent(category.slug)}` },
   };
 }
 

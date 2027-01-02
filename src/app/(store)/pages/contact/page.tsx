@@ -7,6 +7,7 @@ import { phoneDisplay, phoneLink, whatsappLink } from "@/entities/store-contact"
 import { getStoreContact } from "@/entities/store-contact/api/get-store-contact";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/pages/contact" },
   title: "Hubungi Kami — Pisau Pedia",
   description:
     "Hubungi Pisau Pedia untuk pertanyaan, pesanan khusus, atau layanan perbaikan pisau.",

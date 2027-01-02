@@ -14,6 +14,7 @@ import { KnifeConfigurator } from "@/features/knife-configurator";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/pages/configurator" },
   title: "Knife Configurator — Pisau Pedia",
   description: "Build your own custom Japanese knife, blade to handle.",
 };

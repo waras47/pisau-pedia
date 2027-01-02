@@ -34,6 +34,8 @@ function collectionHandlesFromNav(): string[] {
       }
     }
   }
+  // Hanya redirect ke /pages/sharpening-repairs, yang sudah ada di STATIC_ROUTES.
+  handles.delete("/collections/sharpening");
   return Array.from(handles);
 }
 

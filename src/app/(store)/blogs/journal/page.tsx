@@ -11,6 +11,7 @@ import { env } from "@/shared/config/env";
 import { BlogIndex } from "@/widgets/blog-index";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/blogs/journal" },
   title: "The Journal — Pisau Pedia",
   description: "Panduan seputar jenis pisau, pengasahan, dan perawatan baja dari Pisau Pedia.",
 };
