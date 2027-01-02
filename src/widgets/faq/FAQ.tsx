@@ -50,7 +50,7 @@ const categories: FaqCategory[] = [
       },
       {
         q: "Do you ship internationally?",
-        a: "Yes. We ship worldwide, and we cover import duties and fees on our end — the price you see at checkout is the price you pay, with no surprise charges on delivery.",
+        a: "Yes, we ship worldwide. Import duties and taxes in your country are paid by the buyer. Our checkout only calculates shipping within Indonesia, so please contact us on WhatsApp or email first and we will confirm the international shipping cost before you order.",
       },
     ],
   },

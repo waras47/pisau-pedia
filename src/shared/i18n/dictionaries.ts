@@ -106,7 +106,7 @@ const en = {
   trust_shipping_title: "Worldwide Shipping",
   trust_shipping_desc: "We ship to every corner of the world. Your knife arrives safe, wherever you are.",
   trust_duties_title: "Clear Pricing",
-  trust_duties_desc: "Prices are for the product. We confirm international shipping and any import duties with you before you order.",
+  trust_duties_desc: "Prices are for the product. Import duties and taxes in your country are paid by the buyer. We confirm international shipping costs before you order.",
   trust_returns_title: "Easy 30-Day Returns",
   trust_returns_desc: "Something not right? Send it back, no questions asked.",
   trust_support_title: "Attentive Support",
