@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { type Product } from "@/entities/product";
 import { useCart } from "@/features/cart";
+import { useLocaleCurrency } from "@/features/locale-currency";
 import { Button } from "@/shared/ui/Button";
 import { IconButton } from "@/shared/ui/IconButton";
 
@@ -14,6 +15,7 @@ interface AddToCartProps {
 
 export function AddToCart({ product }: AddToCartProps) {
   const { addItem } = useCart();
+  const { t } = useLocaleCurrency();
   const [quantity, setQuantity] = useState(1);
   const isSoldOut = product.badge === "sold-out";
 
@@ -54,7 +56,9 @@ export function AddToCart({ product }: AddToCartProps) {
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Ships in 2–4 business days · Free EU shipping over €150
+        {isSoldOut
+          ? t("stock_empty")
+          : t("stock_count").replace("{count}", String(product.stock ?? 0))}
       </p>
     </div>
   );

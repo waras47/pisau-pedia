@@ -1,3 +1,5 @@
+import { SHARPENING_SERVICE_ENABLED } from "@/shared/config/features";
+
 import { type NavItem } from "./navigation.types";
 
 /**
@@ -15,19 +17,32 @@ export const mainNav: NavItem[] = [
         title: "By Type",
         links: [
           { label: "Gyuto — Chef's Knife", href: "/collections/gyuto" },
-          { label: "Santoku — Multi-Purpose", href: "/collections/santoku" },
+          { label: "K-Tip Gyuto", href: "/collections/k-tip-gyuto" },
+          { label: "Slicer — Slicing", href: "/collections/slicer" },
           { label: "Bunka — Multi-Purpose", href: "/collections/bunka" },
-          { label: "Nakiri — Vegetable", href: "/collections/nakiri" },
           { label: "Petty — Paring", href: "/collections/petty" },
+          { label: "Deba — Fish & Bone", href: "/collections/deba" },
+          { label: "Yanagiba — Sashimi", href: "/collections/yanagiba" },
+          { label: "Honesuki — Deboning", href: "/collections/honesuki" },
+          { label: "Kiritsuke", href: "/collections/kiritsuke" },
+          { label: "Taiwan Tuna", href: "/collections/taiwan" },
+          { label: "Sakimaru", href: "/collections/sakimaru" },
+          { label: "Bread Knives", href: "/collections/bread" },
+          { label: "Outdoor & Butcher Knife", href: "/collections/outdoor-knife" },
         ],
       },
       {
         title: "By Usage",
         links: [
           { label: "Multi-Purpose", href: "/collections/multi-purpose" },
-          { label: "Vegetable Knives", href: "/collections/vegetable" },
           { label: "Slicing & Sashimi", href: "/collections/slicing" },
-          { label: "Bread Knives", href: "/collections/bread" },
+        ],
+      },
+      {
+        title: "Components",
+        links: [
+          { label: "Knife Blades", href: "/collections/knife-blades" },
+          { label: "Knife Handles", href: "/collections/knife-handles" },
         ],
       },
       {
@@ -58,7 +73,15 @@ export const mainNav: NavItem[] = [
         links: [
           { label: "Stone Holders", href: "/collections/stone-holders" },
           { label: "Leather Strops", href: "/collections/strops" },
-          { label: "Honing Rods", href: "/collections/honing-rods" },
+        ],
+      },
+      {
+        title: "Services",
+        links: [
+          ...(SHARPENING_SERVICE_ENABLED
+            ? [{ label: "Sharpening & Repairs", href: "/pages/sharpening-repairs" }]
+            : []),
+          { label: "Knife Engravings", href: "/pages/engraving-request" },
         ],
       },
     ],
@@ -72,7 +95,6 @@ export const mainNav: NavItem[] = [
         links: [
           { label: "Cutting Boards", href: "/collections/cutting-boards" },
           { label: "Knife Bags & Rolls", href: "/collections/knife-bags" },
-          { label: "Knife Holders", href: "/collections/knife-holders" },
         ],
       },
       {

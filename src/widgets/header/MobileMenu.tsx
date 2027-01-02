@@ -1,19 +1,24 @@
 "use client";
 
-import { ChevronDown, X } from "lucide-react";
-import Link from "next/link";
 import { useState } from "react";
+import { ChevronDown, Search, X } from "lucide-react";
 
-import { mainNav } from "@/entities/navigation";
 import { cn } from "@/shared/lib/utils";
 import { IconButton } from "@/shared/ui/IconButton";
+
+import { mainNav } from "@/entities/navigation";
+
+import { CurrencySwitch, LocaleLink, useLocaleCurrency } from "@/features/locale-currency";
+import { ThemeToggle } from "@/features/theme-toggle";
 
 interface MobileMenuProps {
   open: boolean;
   onClose: () => void;
+  onSearchClick: () => void;
 }
 
-export function MobileMenu({ open, onClose }: MobileMenuProps) {
+export function MobileMenu({ open, onClose, onSearchClick }: MobileMenuProps) {
+  const { t } = useLocaleCurrency();
   const [expanded, setExpanded] = useState<string | null>(null);
 
   return (
@@ -50,13 +55,13 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
             {mainNav.map((item) => (
               <li key={item.label} className="border-b border-border">
                 <div className="flex items-center justify-between py-4">
-                  <Link
+                  <LocaleLink
                     href={item.href}
                     onClick={onClose}
                     className="text-sm font-medium uppercase tracking-widest2 text-foreground"
                   >
                     {item.label}
-                  </Link>
+                  </LocaleLink>
                   {item.columns ? (
                     <button
                       type="button"
@@ -87,13 +92,13 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
                         <ul className="flex flex-col gap-2">
                           {column.links.map((link) => (
                             <li key={link.href}>
-                              <Link
+                              <LocaleLink
                                 href={link.href}
                                 onClick={onClose}
                                 className="text-sm text-foreground/90"
                               >
                                 {link.label}
-                              </Link>
+                              </LocaleLink>
                             </li>
                           ))}
                         </ul>
@@ -105,6 +110,21 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
             ))}
           </ul>
         </nav>
+
+        <div className="border-t border-border px-5 py-4">
+          <button
+            type="button"
+            onClick={onSearchClick}
+            className="flex w-full items-center gap-3 py-2 text-sm font-medium uppercase tracking-widest2 text-foreground"
+          >
+            <Search size={18} />
+            {t("search")}
+          </button>
+          <div className="mt-2 flex items-center justify-between">
+            <CurrencySwitch />
+            <ThemeToggle />
+          </div>
+        </div>
       </div>
     </div>
   );

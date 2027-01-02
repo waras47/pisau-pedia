@@ -1,12 +1,12 @@
 "use client";
 
-import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
-import Link from "next/link";
 import { useEffect } from "react";
+import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 
-import { formatPrice } from "@/entities/product";
 import { Button } from "@/shared/ui/Button";
 import { IconButton } from "@/shared/ui/IconButton";
+
+import { LocaleLink, useLocaleCurrency } from "@/features/locale-currency";
 
 import { useCart } from "../model/CartProvider";
 
@@ -20,6 +20,7 @@ export function CartDrawer() {
     updateQuantity,
     removeItem,
   } = useCart();
+  const { formatPrice, t } = useLocaleCurrency();
 
   // Tutup dengan Esc + kunci scroll body saat terbuka
   useEffect(() => {
@@ -33,7 +34,7 @@ export function CartDrawer() {
     };
   }, [isOpen, closeCart]);
 
-  const currency = items[0]?.currency ?? "EUR";
+  const currency = items[0]?.currency ?? "IDR";
 
   return (
     <>
@@ -65,25 +66,32 @@ export function CartDrawer() {
         {items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
             <ShoppingBag size={40} className="text-muted-foreground" />
-            <p className="text-muted-foreground">Your cart is empty.</p>
+            <p className="text-muted-foreground">{t("cart_empty")}</p>
             <Button variant="outline" onClick={closeCart}>
-              Continue shopping
+              {t("continue_shopping")}
             </Button>
           </div>
         ) : (
           <div className="flex-1 divide-y divide-border overflow-y-auto px-6">
             {items.map((item) => (
               <div key={item.slug} className="flex gap-4 py-5">
-                <div className="h-20 w-20 flex-none bg-muted" />
+                {item.image ? (
+                  <div className="h-20 w-20 flex-none overflow-hidden bg-muted">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={item.image} alt={item.name} className="h-full w-full object-contain" />
+                  </div>
+                ) : (
+                  <div className="h-20 w-20 flex-none bg-muted" />
+                )}
                 <div className="flex flex-1 flex-col gap-2">
                   <div className="flex justify-between gap-2">
-                    <Link
+                    <LocaleLink
                       href={`/products/${item.slug}`}
                       onClick={closeCart}
                       className="text-sm font-medium hover:text-accent"
                     >
                       {item.name}
-                    </Link>
+                    </LocaleLink>
                     <button
                       type="button"
                       aria-label={`Remove ${item.name}`}
@@ -134,7 +142,7 @@ export function CartDrawer() {
         {items.length > 0 ? (
           <div className="border-t border-border px-6 py-5">
             <div className="mb-4 flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">Subtotal</span>
+              <span className="text-sm text-muted-foreground">{t("subtotal")}</span>
               <span className="text-lg font-semibold">
                 {formatPrice(subtotal, currency)}
               </span>
@@ -143,16 +151,16 @@ export function CartDrawer() {
               Shipping &amp; taxes calculated at checkout.
             </p>
             <div className="flex flex-col gap-2">
-              <Link href="/checkout" onClick={closeCart}>
+              <LocaleLink href="/checkout" onClick={closeCart}>
                 <Button size="lg" className="w-full">
-                  Checkout
+                  {t("checkout")}
                 </Button>
-              </Link>
-              <Link href="/cart" onClick={closeCart}>
+              </LocaleLink>
+              <LocaleLink href="/cart" onClick={closeCart}>
                 <Button variant="outline" size="lg" className="w-full">
                   View cart
                 </Button>
-              </Link>
+              </LocaleLink>
             </div>
           </div>
         ) : null}
