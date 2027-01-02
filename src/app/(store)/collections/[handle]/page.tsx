@@ -105,38 +105,56 @@ function toProduct(p: ProductApiItem): Product {
   };
 }
 
+// The listing's own slug, not the requested one: the API ignores letter case,
+// so /collections/Gyuto and /collections/gyuto show the same page.
+const canonicalFor = (slug: string): Metadata["alternates"] => ({
+  canonical: `/collections/${encodeURIComponent(slug)}`,
+});
+
 export async function generateMetadata({ params }: CollectionPageProps): Promise<Metadata> {
   if (params.handle === "sharpening") return { title: "Sharpening & Repairs — Pisau Pedia" };
   if (params.handle === "knives") {
     return {
       title: "Pisau Bergaya Jepang — Pisau Pedia",
       description: "Semua tipe pisau dapur Jepang buatan Pisau Pedia — Gyuto, K-Tip Gyuto, Slicer, Petty, Deba, Bunka, Yanagiba, Honesuki, Kiritsuke, dan lainnya.",
+      alternates: canonicalFor("knives"),
     };
   }
   if (params.handle === "accessories") {
     return {
       title: "Kitchen Accessories — Pisau Pedia",
       description: "Cutting boards, knife care, and kitchen tools that earn their keep.",
+      alternates: canonicalFor("accessories"),
     };
   }
   const collection = await getCollection(params.handle);
   if (collection) {
-    return { title: `${collection.name} — Pisau Pedia`, description: collection.description };
+    return {
+      title: `${collection.name} — Pisau Pedia`,
+      description: collection.description,
+      alternates: canonicalFor(collection.slug),
+    };
   }
   const badgeView = BADGE_VIEWS[params.handle];
   if (badgeView) {
-    return { title: `${badgeView.title} — Pisau Pedia`, description: badgeView.description };
+    return {
+      title: `${badgeView.title} — Pisau Pedia`,
+      description: badgeView.description,
+      alternates: canonicalFor(params.handle),
+    };
   }
   if (params.handle === "sale") {
     return {
       title: "On Sale — Pisau Pedia",
       description: "Selected knives and accessories at a reduced price, while stock lasts.",
+      alternates: canonicalFor("sale"),
     };
   }
   if (params.handle === "bestsellers") {
     return {
       title: "Bestsellers — Pisau Pedia",
       description: "Our most-loved knives and accessories, ranked by customer rating.",
+      alternates: canonicalFor("bestsellers"),
     };
   }
 
@@ -145,6 +163,7 @@ export async function generateMetadata({ params }: CollectionPageProps): Promise
   return {
     title: `${category.name} — Pisau Pedia`,
     description: category.description,
+    alternates: canonicalFor(category.slug),
   };
 }
 

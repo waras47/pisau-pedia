@@ -118,6 +118,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   return {
     title,
     description,
+    alternates: { canonical: `/products/${encodeURIComponent(product.slug)}` },
     // Without these, every product page fell back to the root layout's
     // generic homepage OG tags — links shared to WhatsApp/Facebook showed
     // "Pisau Dapur Berkualitas..." instead of the actual product.

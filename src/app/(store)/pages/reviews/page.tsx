@@ -7,6 +7,7 @@ import { type ReviewApiItem } from "@/entities/review/api/review.api";
 import { Reviews } from "@/widgets/reviews";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/pages/reviews" },
   title: "Customer Reviews — Pisau Pedia",
   description: "Real reviews from customers who bought our knives and accessories.",
 };
