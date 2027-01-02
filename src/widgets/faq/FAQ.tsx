@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 
+import { SHARPENING_SERVICE_ENABLED } from "@/shared/config/features";
 import { siteConfig } from "@/shared/config/site.config";
 import { Container } from "@/shared/ui/Container";
 import { SectionHeading } from "@/shared/ui/SectionHeading";
@@ -76,11 +77,17 @@ const categories: FaqCategory[] = [
         q: "How do I keep my knife sharp?",
         a: (
           <>
-            Hone it with a ceramic or steel rod before each use, and have it professionally sharpened every few months depending on how often you cook. We offer a{" "}
-            <Link href="/pages/sharpening-repairs" className="text-accent hover:underline">
-              mail-in sharpening service
-            </Link>{" "}
-            if you&apos;d rather not sharpen it yourself.
+            Hone it with a ceramic or steel rod before each use, and have it professionally sharpened every few months depending on how often you cook.
+            {SHARPENING_SERVICE_ENABLED && (
+              <>
+                {" "}
+                We offer a{" "}
+                <Link href="/pages/sharpening-repairs" className="text-accent hover:underline">
+                  mail-in sharpening service
+                </Link>{" "}
+                if you&apos;d rather not sharpen it yourself.
+              </>
+            )}
           </>
         ),
       },

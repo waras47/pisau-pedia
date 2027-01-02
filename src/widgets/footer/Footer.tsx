@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {Facebook, Instagram, MapPin, Phone, Youtube } from "lucide-react";
 
+import { SHARPENING_SERVICE_ENABLED } from "@/shared/config/features";
 import { siteConfig } from "@/shared/config/site.config";
 import { Container } from "@/shared/ui/Container";
 import { Logo } from "@/shared/ui/Logo";
@@ -23,7 +24,9 @@ const footerColumns = [
     title: "Support",
     links: [
       { label: "FAQ", href: "/pages/faq" },
-      { label: "Sharpening Service", href: "/pages/sharpening-repairs" },
+      ...(SHARPENING_SERVICE_ENABLED
+        ? [{ label: "Sharpening Service", href: "/pages/sharpening-repairs" }]
+        : []),
       { label: "Contact Us", href: "/pages/contact" },
     ],
   },
