@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {Facebook, Instagram, MapPin, Phone, Youtube } from "lucide-react";
 
 import { SHARPENING_SERVICE_ENABLED } from "@/shared/config/features";
@@ -10,6 +9,8 @@ import { TiktokIcon } from "@/shared/ui/TiktokIcon";
 import { type StoreContact, whatsappLink } from "@/entities/store-contact";
 
 import { NewsletterForm } from "@/features/newsletter-signup";
+
+import { LocaleLink } from "@/features/locale-currency";
 
 const footerColumns = [
   {
@@ -53,9 +54,9 @@ export function Footer({ contact }: { contact: StoreContact }) {
     <footer className="border-t border-border bg-surface">
       <Container className="grid gap-12 py-16 lg:grid-cols-[1.4fr_2fr_1.4fr]">
         <div className="flex flex-col gap-4">
-          <Link href="/" className="flex items-center">
+          <LocaleLink href="/" className="flex items-center">
             <Logo className="h-9 w-auto" />
-          </Link>
+          </LocaleLink>
 
           <div className="flex gap-2.5 text-sm text-foreground/90">
             <MapPin size={15} className="mt-0.5 shrink-0 text-accent" />
@@ -95,7 +96,7 @@ export function Footer({ contact }: { contact: StoreContact }) {
 
           <div className="flex items-center gap-3 pt-2">
             {socialLinks.map(({ label, href, icon: Icon }) => (
-              <Link
+              <LocaleLink
                 key={label}
                 href={href}
                 aria-label={label}
@@ -104,7 +105,7 @@ export function Footer({ contact }: { contact: StoreContact }) {
                 className="flex h-9 w-9 items-center justify-center border border-border text-foreground transition-colors hover:border-accent hover:text-accent"
               >
                 <Icon size={16} />
-              </Link>
+              </LocaleLink>
             ))}
           </div>
         </div>
@@ -118,12 +119,12 @@ export function Footer({ contact }: { contact: StoreContact }) {
               <ul className="flex flex-col gap-2.5">
                 {column.links.map((link) => (
                   <li key={link.href}>
-                    <Link
+                    <LocaleLink
                       href={link.href}
                       className="text-sm text-foreground/90 transition-colors hover:text-accent"
                     >
                       {link.label}
-                    </Link>
+                    </LocaleLink>
                   </li>
                 ))}
               </ul>
@@ -148,15 +149,15 @@ export function Footer({ contact }: { contact: StoreContact }) {
             © {year} {siteConfig.name}. All rights reserved.
           </p>
           <div className="flex items-center gap-5">
-            <Link href="/policies/terms" className="hover:text-accent">
+            <LocaleLink href="/policies/terms" className="hover:text-accent">
               Terms
-            </Link>
-            <Link href="/policies/privacy" className="hover:text-accent">
+            </LocaleLink>
+            <LocaleLink href="/policies/privacy" className="hover:text-accent">
               Privacy
-            </Link>
-            <Link href="/policies/refund" className="hover:text-accent">
+            </LocaleLink>
+            <LocaleLink href="/policies/refund" className="hover:text-accent">
               Refund Policy
-            </Link>
+            </LocaleLink>
           </div>
         </Container>
       </div>

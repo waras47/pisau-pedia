@@ -1,13 +1,12 @@
 "use client";
 
-import Link from "next/link";
 
 import { Button } from "@/shared/ui/Button";
 import { Container } from "@/shared/ui/Container";
 import { PlaceholderImage } from "@/shared/ui/PlaceholderImage";
 import { SectionHeading } from "@/shared/ui/SectionHeading";
 
-import { useLocaleCurrency } from "@/features/locale-currency";
+import { LocaleLink, useLocaleCurrency } from "@/features/locale-currency";
 
 export function About() {
   const { t } = useLocaleCurrency();
@@ -126,9 +125,9 @@ export function About() {
             {t("about_cta_title")}
           </h2>
           <p className="max-w-xl text-muted-foreground">{t("about_cta_subtitle")}</p>
-          <Link href="/collections/knives">
+          <LocaleLink href="/collections/knives">
             <Button size="lg">{t("about_cta_button")}</Button>
-          </Link>
+          </LocaleLink>
         </Container>
       </section>
     </>

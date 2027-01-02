@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
 import { Container } from "@/shared/ui/Container";
@@ -8,7 +7,7 @@ import { SectionHeading } from "@/shared/ui/SectionHeading";
 
 import { type BlogCategory, type BlogPost, localize, PostCard } from "@/entities/blog";
 
-import { useLocaleCurrency } from "@/features/locale-currency";
+import { LocaleLink, useLocaleCurrency } from "@/features/locale-currency";
 
 interface BlogCategoryListingProps {
   category: BlogCategory;
@@ -23,9 +22,9 @@ export function BlogCategoryListing({ category, posts }: BlogCategoryListingProp
     <article className="py-16">
       <Container className="flex flex-col gap-12">
         <nav className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Link href="/blogs/journal" className="hover:text-foreground">
+          <LocaleLink href="/blogs/journal" className="hover:text-foreground">
             {t("blog_eyebrow")}
-          </Link>
+          </LocaleLink>
           <ChevronRight size={12} />
           <span className="text-foreground">{name}</span>
         </nav>

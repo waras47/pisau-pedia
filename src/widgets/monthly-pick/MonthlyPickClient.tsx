@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
 
 import { RatingStars, type Product } from "@/entities/product";
-import { useLocaleCurrency } from "@/features/locale-currency";
+import { LocaleLink, useLocaleCurrency } from "@/features/locale-currency";
 import { Badge } from "@/shared/ui/Badge";
 import { Button } from "@/shared/ui/Button";
 import { Container } from "@/shared/ui/Container";
@@ -56,11 +55,11 @@ export function MonthlyPickClient({ pick }: { pick: Product }) {
           <p className="max-w-md text-muted-foreground">
             {t("monthly_desc")}
           </p>
-          <Link href={`/products/${pick.slug}`}>
+          <LocaleLink href={`/products/${pick.slug}`}>
             <Button size="lg" className="mt-2">
               {t("shop_this_knife")}
             </Button>
-          </Link>
+          </LocaleLink>
         </div>
       </Container>
     </section>

@@ -1,12 +1,15 @@
-import { siteConfig } from "@/shared/config/site.config";
+"use client";
 
 import { type StoreContact, whatsappLink } from "@/entities/store-contact";
 
+import { useLocaleCurrency } from "@/features/locale-currency";
+
 export function WhatsAppButton({ contact }: { contact: StoreContact }) {
+  const { t } = useLocaleCurrency();
 
   return (
     <a
-      href={whatsappLink(contact, `Halo ${siteConfig.name}, saya mau tanya soal pisau.`)}
+      href={whatsappLink(contact, t("whatsapp_greeting"))}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"

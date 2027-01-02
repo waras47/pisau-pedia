@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import {
@@ -12,6 +11,8 @@ import { useAuth } from "@/features/auth/model/AuthProvider";
 import { HttpError } from "@/shared/api/http-error";
 import { SHARPENING_SERVICE_ENABLED } from "@/shared/config/features";
 import { Container } from "@/shared/ui/Container";
+
+import { LocaleLink } from "@/features/locale-currency";
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
@@ -69,9 +70,9 @@ export default function MyServicesPage() {
         </div>
 
         <div className="flex gap-3 text-sm">
-          <Link href="/account/orders" className="rounded-full border border-border px-4 py-1.5 text-muted-foreground hover:bg-muted">
+          <LocaleLink href="/account/orders" className="rounded-full border border-border px-4 py-1.5 text-muted-foreground hover:bg-muted">
             Pesanan
-          </Link>
+          </LocaleLink>
           <span className="rounded-full bg-foreground px-4 py-1.5 text-background">
             Servis
           </span>
@@ -86,13 +87,13 @@ export default function MyServicesPage() {
             <p className="text-muted-foreground">Belum ada permintaan servis.</p>
             <div className="flex gap-3">
               {SHARPENING_SERVICE_ENABLED && (
-                <Link href="/pages/sharpening-repairs" className="text-sm font-medium text-accent hover:underline">
+                <LocaleLink href="/pages/sharpening-repairs" className="text-sm font-medium text-accent hover:underline">
                   Pengasahan Pisau
-                </Link>
+                </LocaleLink>
               )}
-              <Link href="/pages/engraving-request" className="text-sm font-medium text-accent hover:underline">
+              <LocaleLink href="/pages/engraving-request" className="text-sm font-medium text-accent hover:underline">
                 Engraving Pisau
-              </Link>
+              </LocaleLink>
             </div>
           </div>
         ) : (

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { Menu, Search, User } from "lucide-react";
 
 import { Container } from "@/shared/ui/Container";
@@ -10,7 +9,7 @@ import { Logo } from "@/shared/ui/Logo";
 
 import { useAuth } from "@/features/auth/model/AuthProvider";
 import { CartButton } from "@/features/cart";
-import { CurrencySwitch } from "@/features/locale-currency";
+import { CurrencySwitch, LocaleLink, useLocaleCurrency } from "@/features/locale-currency";
 import { SearchModal } from "@/features/search";
 import { ThemeToggle } from "@/features/theme-toggle";
 
@@ -23,6 +22,7 @@ export function Header() {
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const { status, user, logout } = useAuth();
+  const { t } = useLocaleCurrency();
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-surface">
@@ -35,9 +35,9 @@ export function Header() {
           </IconButton>
         </div>
 
-        <Link href="/" className="flex items-center">
+        <LocaleLink href="/" className="flex items-center">
           <Logo className="h-10 sm:h-16 w-auto" />
-        </Link>
+        </LocaleLink>
 
         <MegaMenu />
 
@@ -65,34 +65,34 @@ export function Header() {
                 <>
                   <div className="fixed inset-0 z-10" onClick={() => setAccountMenuOpen(false)} />
                   <div className="absolute right-0 top-full z-20 mt-2 w-48 border border-border bg-background py-1 shadow-lg">
-                    <Link
+                    <LocaleLink
                       href="/account/profile"
                       onClick={() => setAccountMenuOpen(false)}
                       className="block px-4 py-2 text-sm text-foreground hover:bg-muted"
                     >
-                      Pengaturan Akun
-                    </Link>
-                    <Link
+                      {t("menu_profile")}
+                    </LocaleLink>
+                    <LocaleLink
                       href="/account/addresses"
                       onClick={() => setAccountMenuOpen(false)}
                       className="block px-4 py-2 text-sm text-foreground hover:bg-muted"
                     >
-                      Alamat Saya
-                    </Link>
-                    <Link
+                      {t("menu_addresses")}
+                    </LocaleLink>
+                    <LocaleLink
                       href="/account/orders"
                       onClick={() => setAccountMenuOpen(false)}
                       className="block px-4 py-2 text-sm text-foreground hover:bg-muted"
                     >
-                      Pesanan Saya
-                    </Link>
-                    <Link
+                      {t("menu_orders")}
+                    </LocaleLink>
+                    <LocaleLink
                       href="/account/services"
                       onClick={() => setAccountMenuOpen(false)}
                       className="block px-4 py-2 text-sm text-foreground hover:bg-muted"
                     >
-                      Servis Saya
-                    </Link>
+                      {t("menu_services")}
+                    </LocaleLink>
                     <button
                       type="button"
                       onClick={() => {
@@ -101,20 +101,20 @@ export function Header() {
                       }}
                       className="block w-full px-4 py-2 text-left text-sm text-foreground hover:bg-muted"
                     >
-                      Keluar
+                      {t("menu_logout")}
                     </button>
                   </div>
                 </>
               ) : null}
             </div>
           ) : (
-            <Link
+            <LocaleLink
               href="/account/login"
               aria-label="Account"
               className="inline-flex h-10 w-10 items-center justify-center rounded-full text-foreground transition-colors duration-200 hover:bg-muted"
             >
               <User size={19} />
-            </Link>
+            </LocaleLink>
           )}
           <div className="hidden items-center sm:flex">
             <CurrencySwitch compact className="mr-1" />

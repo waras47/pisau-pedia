@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 
@@ -9,7 +8,7 @@ import { Container } from "@/shared/ui/Container";
 import { env } from "@/shared/config/env";
 import { localized } from "@/shared/lib/localized";
 
-import { useLocaleCurrency } from "@/features/locale-currency";
+import { LocaleLink, useLocaleCurrency } from "@/features/locale-currency";
 
 import { HeroImageSlider } from "./HeroImageSlider";
 
@@ -59,16 +58,16 @@ export function Hero() {
           </h1>
           <p className="max-w-md text-white/75">{subtitle}</p>
           <div className="flex flex-wrap items-center gap-6 pt-2">
-            <Link href="/collections/knives">
+            <LocaleLink href="/collections/knives">
               <Button size="lg">{ctaPrimary}</Button>
-            </Link>
-            <Link
+            </LocaleLink>
+            <LocaleLink
               href="/pages/configurator"
               className="inline-flex items-center gap-1.5 text-sm font-medium uppercase tracking-widest2 text-white transition-colors hover:text-copper"
             >
               {ctaSecondary}
               <ArrowRight size={14} />
-            </Link>
+            </LocaleLink>
           </div>
 
           <p className="text-xs uppercase tracking-widest2 text-white/60">

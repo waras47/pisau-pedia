@@ -1,13 +1,12 @@
 "use client";
 
-import Link from "next/link";
 
 import { Container } from "@/shared/ui/Container";
 import { SectionHeading } from "@/shared/ui/SectionHeading";
 
 import { type BlogCategory, type BlogPost, localize, PostCard } from "@/entities/blog";
 
-import { useLocaleCurrency } from "@/features/locale-currency";
+import { LocaleLink, useLocaleCurrency } from "@/features/locale-currency";
 
 interface BlogIndexProps {
   categories: BlogCategory[];
@@ -32,7 +31,7 @@ export function BlogIndex({ categories, posts }: BlogIndexProps) {
 
         <section className="grid gap-4 sm:grid-cols-3">
           {categories.map((c) => (
-            <Link
+            <LocaleLink
               key={c.slug}
               href={`/blogs/${c.slug}`}
               className="group flex flex-col gap-2 border border-border p-6 transition-colors hover:border-accent"
@@ -41,7 +40,7 @@ export function BlogIndex({ categories, posts }: BlogIndexProps) {
                 {localize(c.name, locale)}
               </h3>
               <p className="text-sm text-muted-foreground">{localize(c.description, locale)}</p>
-            </Link>
+            </LocaleLink>
           ))}
         </section>
 

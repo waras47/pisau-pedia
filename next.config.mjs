@@ -53,6 +53,13 @@ const nextConfig = {
         permanent: false,
       },
       {
+        source: "/en/collections/sharpening",
+        destination: features.sharpeningService
+          ? "/pages/sharpening-repairs"
+          : "/en/collections/sharpening-stones",
+        permanent: false,
+      },
+      {
         source: "/privacy",
         destination: "/policies/privacy",
         permanent: true,

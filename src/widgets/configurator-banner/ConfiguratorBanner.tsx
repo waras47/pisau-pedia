@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { useLocaleCurrency } from "@/features/locale-currency/model/LocaleProvider";
+import { LocaleLink, useLocaleCurrency } from "@/features/locale-currency";
 import { Button } from "@/shared/ui/Button";
 import { Container } from "@/shared/ui/Container";
 import { env } from "@/shared/config/env";
@@ -58,11 +57,11 @@ export function ConfiguratorBanner() {
           <p className="max-w-md text-muted-foreground">
             {description}
           </p>
-          <Link href="/pages/configurator">
+          <LocaleLink href="/pages/configurator">
             <Button size="lg" className="mt-2">
               {cta}
             </Button>
-          </Link>
+          </LocaleLink>
         </div>
       </Container>
     </section>
