@@ -1,6 +1,7 @@
 import { type MetadataRoute } from "next";
 
 import { env } from "@/shared/config/env";
+import { SHARPENING_SERVICE_ENABLED } from "@/shared/config/features";
 import { siteConfig } from "@/shared/config/site.config";
 
 import { categories as blogCategories, posts as blogPosts } from "@/entities/blog/model/blog.data";
@@ -16,7 +17,7 @@ const STATIC_ROUTES = [
   "/pages/about",
   "/pages/faq",
   "/pages/reviews",
-  "/pages/sharpening-repairs",
+  ...(SHARPENING_SERVICE_ENABLED ? ["/pages/sharpening-repairs"] : []),
   "/pages/engraving-request",
   "/pages/configurator",
   "/blogs/journal",
@@ -34,7 +35,7 @@ function collectionHandlesFromNav(): string[] {
       }
     }
   }
-  // Hanya redirect ke /pages/sharpening-repairs, yang sudah ada di STATIC_ROUTES.
+  // Hanya redirect, bukan halaman sendiri.
   handles.delete("/collections/sharpening");
   return Array.from(handles);
 }

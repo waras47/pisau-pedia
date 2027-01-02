@@ -10,6 +10,7 @@ import {
 } from "@/entities/service-request/api/service-request.api";
 import { useAuth } from "@/features/auth/model/AuthProvider";
 import { HttpError } from "@/shared/api/http-error";
+import { SHARPENING_SERVICE_ENABLED } from "@/shared/config/features";
 import { Container } from "@/shared/ui/Container";
 
 function formatDate(iso: string) {
@@ -84,9 +85,11 @@ export default function MyServicesPage() {
           <div className="flex flex-col items-start gap-4">
             <p className="text-muted-foreground">Belum ada permintaan servis.</p>
             <div className="flex gap-3">
-              <Link href="/pages/sharpening-repairs" className="text-sm font-medium text-accent hover:underline">
-                Pengasahan Pisau
-              </Link>
+              {SHARPENING_SERVICE_ENABLED && (
+                <Link href="/pages/sharpening-repairs" className="text-sm font-medium text-accent hover:underline">
+                  Pengasahan Pisau
+                </Link>
+              )}
               <Link href="/pages/engraving-request" className="text-sm font-medium text-accent hover:underline">
                 Engraving Pisau
               </Link>

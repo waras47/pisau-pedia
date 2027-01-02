@@ -1,3 +1,5 @@
+import { SHARPENING_SERVICE_ENABLED } from "@/shared/config/features";
+
 import { type NavItem } from "./navigation.types";
 
 /**
@@ -76,7 +78,9 @@ export const mainNav: NavItem[] = [
       {
         title: "Services",
         links: [
-          { label: "Sharpening & Repairs", href: "/pages/sharpening-repairs" },
+          ...(SHARPENING_SERVICE_ENABLED
+            ? [{ label: "Sharpening & Repairs", href: "/pages/sharpening-repairs" }]
+            : []),
           { label: "Knife Engravings", href: "/pages/engraving-request" },
         ],
       },

@@ -1,5 +1,5 @@
 import { type Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 
 import { fetchApiOrNull } from "@/shared/api/server-fetch";
 
@@ -23,8 +23,8 @@ interface CategoryApiItem {
 
 // "knives", "sharpening", and "accessories" are storefront-level groupings
 // used in nav/footer/hero links — they don't map 1:1 to a single category
-// row. Sharpening has no product category at all (it's a service, handled by
-// /pages/sharpening-repairs), "accessories" aggregates every accessory
+// row. Sharpening has no product category at all (next.config.mjs redirects
+// /collections/sharpening), "accessories" aggregates every accessory
 // category (cutting boards, bags, scissors, peelers, chopsticks), and
 // "knives" aggregates every knife-type category (KNIFE_TYPE_SLUGS).
 const ACCESSORY_SLUGS = [
@@ -34,7 +34,6 @@ const ACCESSORY_SLUGS = [
   "peelers",
   "chopsticks",
 ];
-const SHARPENING_REDIRECT = "/pages/sharpening-repairs";
 
 // "By Usage" nav links (Multi-Purpose / Vegetable / Slicing) don't have their
 // own DB category — a product only belongs to one category, so re-tagging
@@ -112,7 +111,6 @@ const canonicalFor = (slug: string): Metadata["alternates"] => ({
 });
 
 export async function generateMetadata({ params }: CollectionPageProps): Promise<Metadata> {
-  if (params.handle === "sharpening") return { title: "Sharpening & Repairs — Pisau Pedia" };
   if (params.handle === "knives") {
     return {
       title: "Pisau Bergaya Jepang — Pisau Pedia",
@@ -168,8 +166,6 @@ export async function generateMetadata({ params }: CollectionPageProps): Promise
 }
 
 export default async function CollectionPage({ params }: CollectionPageProps) {
-  if (params.handle === "sharpening") redirect(SHARPENING_REDIRECT);
-
   if (params.handle === "knives") {
     const products = await getProductsInCategories(KNIFE_TYPE_SLUGS);
     return (

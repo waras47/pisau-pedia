@@ -1,3 +1,9 @@
+import { readFileSync } from "node:fs";
+
+const features = JSON.parse(
+  readFileSync(new URL("./src/shared/config/features.json", import.meta.url), "utf8"),
+);
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -27,6 +33,24 @@ const nextConfig = {
         has: [{ type: "host", value: "www.pisaupedia.com" }],
         destination: "https://pisaupedia.com/:path",
         permanent: true,
+      },
+      // Pengalihan sementara (307), supaya Google tetap menyimpan alamatnya
+      // dan halaman asah bisa diaktifkan lagi kapan saja.
+      ...(features.sharpeningService
+        ? []
+        : [
+            {
+              source: "/pages/sharpening-repairs",
+              destination: "/pages/contact",
+              permanent: false,
+            },
+          ]),
+      {
+        source: "/collections/sharpening",
+        destination: features.sharpeningService
+          ? "/pages/sharpening-repairs"
+          : "/collections/sharpening-stones",
+        permanent: false,
       },
       {
         source: "/privacy",
