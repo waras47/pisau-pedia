@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 
 import { SHARPENING_SERVICE_ENABLED } from "@/shared/config/features";
 import { siteConfig } from "@/shared/config/site.config";
 import { Container } from "@/shared/ui/Container";
 import { SectionHeading } from "@/shared/ui/SectionHeading";
+
+import { LocaleLink } from "@/features/locale-currency";
 
 interface FaqItem {
   q: string;
@@ -49,7 +50,7 @@ const categories: FaqCategory[] = [
       },
       {
         q: "Do you ship internationally?",
-        a: "Yes. We ship worldwide, and we cover import duties and fees on our end — the price you see at checkout is the price you pay, with no surprise charges on delivery.",
+        a: "Yes, we ship worldwide. Import duties and taxes in your country are paid by the buyer. Our checkout only calculates shipping within Indonesia, so please contact us on WhatsApp or email first and we will confirm the international shipping cost before you order.",
       },
     ],
   },
@@ -82,9 +83,9 @@ const categories: FaqCategory[] = [
               <>
                 {" "}
                 We offer a{" "}
-                <Link href="/pages/sharpening-repairs" className="text-accent hover:underline">
+                <LocaleLink href="/pages/sharpening-repairs" className="text-accent hover:underline">
                   mail-in sharpening service
-                </Link>{" "}
+                </LocaleLink>{" "}
                 if you&apos;d rather not sharpen it yourself.
               </>
             )}
@@ -96,9 +97,9 @@ const categories: FaqCategory[] = [
         a: (
           <>
             Yes — see our{" "}
-            <Link href="/pages/engraving-request" className="text-accent hover:underline">
+            <LocaleLink href="/pages/engraving-request" className="text-accent hover:underline">
               engraving request page
-            </Link>{" "}
+            </LocaleLink>{" "}
             for details on custom engraving for new and existing knives.
           </>
         ),
@@ -117,9 +118,9 @@ const categories: FaqCategory[] = [
         a: (
           <>
             Sign in and go to{" "}
-            <Link href="/account/orders" className="text-accent hover:underline">
+            <LocaleLink href="/account/orders" className="text-accent hover:underline">
               My Orders
-            </Link>{" "}
+            </LocaleLink>{" "}
             to see the status of every order you&apos;ve placed, or use the tracking link from your shipping confirmation email.
           </>
         ),
@@ -129,13 +130,13 @@ const categories: FaqCategory[] = [
         a: (
           <>
             Go to{" "}
-            <Link href="/account/profile" className="text-accent hover:underline">
+            <LocaleLink href="/account/profile" className="text-accent hover:underline">
               Account Settings
-            </Link>{" "}
+            </LocaleLink>{" "}
             to update your name, email, or password, and{" "}
-            <Link href="/account/addresses" className="text-accent hover:underline">
+            <LocaleLink href="/account/addresses" className="text-accent hover:underline">
               My Addresses
-            </Link>{" "}
+            </LocaleLink>{" "}
             to manage your saved shipping addresses.
           </>
         ),

@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 
 import { listProducts, type ProductApiItem } from "@/entities/product/api/product.api";
 
-import { useLocaleCurrency } from "@/features/locale-currency";
+import { LocaleLink, useLocaleCurrency } from "@/features/locale-currency";
 
 interface SearchModalProps {
   open: boolean;
@@ -101,7 +100,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
             <ul>
               {results.map((p) => (
                 <li key={p.id}>
-                  <Link
+                  <LocaleLink
                     href={`/products/${p.slug}`}
                     onClick={onClose}
                     className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted"
@@ -120,7 +119,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
                         {formatPrice(p.price, p.currency)}
                       </span>
                     </span>
-                  </Link>
+                  </LocaleLink>
                 </li>
               ))}
             </ul>

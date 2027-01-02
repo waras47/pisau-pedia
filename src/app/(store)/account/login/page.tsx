@@ -5,7 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 
 import { googleLoginUrl, googleStatus, resendVerification } from "@/features/auth/api/auth.api";
 import { useAuth } from "@/features/auth/model/AuthProvider";
-import { useLocaleCurrency } from "@/features/locale-currency/model/LocaleProvider";
+import { readStoredLocale, useLocaleCurrency } from "@/features/locale-currency";
+import { toLocalePath } from "@/shared/i18n/locale-path";
 import { HttpError } from "@/shared/api/http-error";
 import { Button } from "@/shared/ui/Button";
 import { Container } from "@/shared/ui/Container";
@@ -40,7 +41,7 @@ export default function AccountLoginPage() {
   const [resending, setResending] = useState(false);
 
   useEffect(() => {
-    if (status === "authenticated") router.replace(redirectTo);
+    if (status === "authenticated") router.replace(toLocalePath(redirectTo, readStoredLocale()));
   }, [status, redirectTo, router]);
 
   useEffect(() => {
@@ -71,7 +72,7 @@ export default function AccountLoginPage() {
     try {
       if (mode === "login") {
         await login(email, password);
-        router.push(redirectTo);
+        router.push(toLocalePath(redirectTo, readStoredLocale()));
       } else {
         const fullName = String(form.get("fullName"));
         const phone = form.get("phone") ? String(form.get("phone")) : undefined;

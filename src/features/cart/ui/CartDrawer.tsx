@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 
 import { Button } from "@/shared/ui/Button";
 import { IconButton } from "@/shared/ui/IconButton";
 
-import { useLocaleCurrency } from "@/features/locale-currency";
+import { LocaleLink, useLocaleCurrency } from "@/features/locale-currency";
 
 import { useCart } from "../model/CartProvider";
 
@@ -86,13 +85,13 @@ export function CartDrawer() {
                 )}
                 <div className="flex flex-1 flex-col gap-2">
                   <div className="flex justify-between gap-2">
-                    <Link
+                    <LocaleLink
                       href={`/products/${item.slug}`}
                       onClick={closeCart}
                       className="text-sm font-medium hover:text-accent"
                     >
                       {item.name}
-                    </Link>
+                    </LocaleLink>
                     <button
                       type="button"
                       aria-label={`Remove ${item.name}`}
@@ -152,16 +151,16 @@ export function CartDrawer() {
               Shipping &amp; taxes calculated at checkout.
             </p>
             <div className="flex flex-col gap-2">
-              <Link href="/checkout" onClick={closeCart}>
+              <LocaleLink href="/checkout" onClick={closeCart}>
                 <Button size="lg" className="w-full">
                   {t("checkout")}
                 </Button>
-              </Link>
-              <Link href="/cart" onClick={closeCart}>
+              </LocaleLink>
+              <LocaleLink href="/cart" onClick={closeCart}>
                 <Button variant="outline" size="lg" className="w-full">
                   View cart
                 </Button>
-              </Link>
+              </LocaleLink>
             </div>
           </div>
         ) : null}

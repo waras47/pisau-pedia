@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 
@@ -8,7 +7,7 @@ import { Container } from "@/shared/ui/Container";
 import { env } from "@/shared/config/env";
 import { localized } from "@/shared/lib/localized";
 
-import { useLocaleCurrency } from "@/features/locale-currency";
+import { LocaleLink, useLocaleCurrency } from "@/features/locale-currency";
 
 interface Banner {
   title: string;
@@ -39,7 +38,7 @@ export function CategoryBanners() {
     <section className="bg-surface py-16">
       <Container className="grid gap-6 sm:grid-cols-2">
         {banners.map((banner, i) => (
-          <Link
+          <LocaleLink
             key={i}
             href={banner.href}
             className="group relative flex flex-col justify-end overflow-hidden"
@@ -55,7 +54,7 @@ export function CategoryBanners() {
                 <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
               </span>
             </div>
-          </Link>
+          </LocaleLink>
         ))}
       </Container>
     </section>

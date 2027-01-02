@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Minus, Plus, Trash2 } from "lucide-react";
 
 import { Button } from "@/shared/ui/Button";
@@ -9,7 +8,7 @@ import { IconButton } from "@/shared/ui/IconButton";
 import { SectionHeading } from "@/shared/ui/SectionHeading";
 
 import { useCart } from "@/features/cart";
-import { useLocaleCurrency } from "@/features/locale-currency";
+import { LocaleLink, useLocaleCurrency } from "@/features/locale-currency";
 
 export default function CartPage() {
   const { items, subtotal, totalItems, updateQuantity, removeItem } = useCart();
@@ -24,9 +23,9 @@ export default function CartPage() {
         {items.length === 0 ? (
           <div className="flex flex-col items-start gap-4 py-10">
             <p className="text-muted-foreground">{t("cart_empty")}</p>
-            <Link href="/collections/knives">
+            <LocaleLink href="/collections/knives">
               <Button>Browse knives</Button>
-            </Link>
+            </LocaleLink>
           </div>
         ) : (
           <div className="grid gap-12 lg:grid-cols-3">
@@ -45,12 +44,12 @@ export default function CartPage() {
                     <div className="flex flex-1 flex-col gap-2">
                       <div className="flex justify-between gap-4">
                         <div>
-                          <Link
+                          <LocaleLink
                             href={`/products/${item.slug}`}
                             className="font-medium hover:text-accent"
                           >
                             {item.name}
-                          </Link>
+                          </LocaleLink>
                           <p className="text-xs text-muted-foreground">
                             {item.category}
                           </p>
@@ -112,11 +111,11 @@ export default function CartPage() {
               <p className="py-4 text-xs text-muted-foreground">
                 Shipping &amp; taxes calculated at checkout.
               </p>
-              <Link href="/checkout">
+              <LocaleLink href="/checkout">
                 <Button size="lg" className="w-full">
                   {t("checkout")}
                 </Button>
-              </Link>
+              </LocaleLink>
             </aside>
           </div>
         )}

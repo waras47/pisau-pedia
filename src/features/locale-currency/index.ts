@@ -1,3 +1,8 @@
-export { type Currency, LocaleProvider, useLocaleCurrency } from "./model/LocaleProvider";
+export {
+  type Currency,
+  LocaleProvider,
+  readStoredLocale,
+  useLocaleCurrency,
+} from "./model/LocaleProvider";
 export { CurrencySwitch } from "./ui/CurrencySwitch";
-export { LocaleToggle } from "./ui/LocaleToggle";
+export { LocaleLink } from "./ui/LocaleLink";

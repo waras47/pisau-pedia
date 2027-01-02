@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 
@@ -8,7 +7,7 @@ import { Badge } from "@/shared/ui/Badge";
 import { env } from "@/shared/config/env";
 import { localized } from "@/shared/lib/localized";
 
-import { useLocaleCurrency } from "@/features/locale-currency";
+import { LocaleLink, useLocaleCurrency } from "@/features/locale-currency";
 
 interface FeaturedData {
   badge: string;
@@ -55,13 +54,13 @@ export function FeaturedBanner() {
           {title}
         </h2>
         <p className="max-w-md text-muted-foreground">{description}</p>
-        <Link
+        <LocaleLink
           href="/pages/configurator"
           className="inline-flex items-center gap-1.5 text-sm font-medium uppercase tracking-widest2 text-accent"
         >
           {cta}
           <ArrowRight size={14} />
-        </Link>
+        </LocaleLink>
       </div>
     </div>
   );

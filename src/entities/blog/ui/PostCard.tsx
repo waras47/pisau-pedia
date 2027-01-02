@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
 
 import { PlaceholderImage } from "@/shared/ui/PlaceholderImage";
 
 import { type BlogPost,localize } from "@/entities/blog/model/blog.types";
 
-import { useLocaleCurrency } from "@/features/locale-currency";
+import { LocaleLink, useLocaleCurrency } from "@/features/locale-currency";
 
 interface PostCardProps {
   post: BlogPost;
@@ -24,7 +23,7 @@ export function PostCard({ post, categoryName, className }: PostCardProps) {
   });
 
   return (
-    <Link
+    <LocaleLink
       href={`/blogs/${post.categorySlug}/${post.slug}`}
       className={`group flex w-full flex-col gap-3 ${className ?? ""}`}
     >
@@ -55,6 +54,6 @@ export function PostCard({ post, categoryName, className }: PostCardProps) {
           {date} · {post.readingMinutes} {t("blog_min_read")}
         </span>
       </div>
-    </Link>
+    </LocaleLink>
   );
 }

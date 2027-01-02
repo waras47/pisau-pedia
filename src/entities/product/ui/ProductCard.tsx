@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 
 import { Badge } from "@/shared/ui/Badge";
 import { PlaceholderImage } from "@/shared/ui/PlaceholderImage";
@@ -8,7 +7,7 @@ import { PlaceholderImage } from "@/shared/ui/PlaceholderImage";
 import { type Product } from "@/entities/product/model/product.types";
 import { RatingStars } from "@/entities/product/ui/RatingStars";
 
-import { useLocaleCurrency } from "@/features/locale-currency";
+import { LocaleLink, useLocaleCurrency } from "@/features/locale-currency";
 
 interface ProductCardProps {
   product: Product;
@@ -99,12 +98,12 @@ export function ProductCard({ product, className }: ProductCardProps) {
   }
 
   return (
-    <Link
+    <LocaleLink
       href={`/products/${product.slug}`}
       className={`group flex w-full flex-col gap-3 ${className ?? ""}`}
     >
       {media}
       {info}
-    </Link>
+    </LocaleLink>
   );
 }

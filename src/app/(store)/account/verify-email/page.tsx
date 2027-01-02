@@ -2,10 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import Link from "next/link";
 
 import { verifyEmail } from "@/features/auth/api/auth.api";
-import { useLocaleCurrency } from "@/features/locale-currency/model/LocaleProvider";
+import { LocaleLink, useLocaleCurrency } from "@/features/locale-currency";
 import { Button } from "@/shared/ui/Button";
 import { Container } from "@/shared/ui/Container";
 
@@ -51,9 +50,9 @@ export default function VerifyEmailPage() {
             </div>
             <h1 className="font-display text-2xl font-semibold">{t("verify_success_title")}</h1>
             <p className="text-muted-foreground">{t("verify_success_desc")}</p>
-            <Link href="/account/login">
+            <LocaleLink href="/account/login">
               <Button size="lg">{t("sign_in")}</Button>
-            </Link>
+            </LocaleLink>
           </>
         )}
 
@@ -67,9 +66,9 @@ export default function VerifyEmailPage() {
             </div>
             <h1 className="font-display text-2xl font-semibold">{t("verify_failed_title")}</h1>
             <p className="text-muted-foreground">{errorMsg}</p>
-            <Link href="/account/login">
+            <LocaleLink href="/account/login">
               <Button size="lg" variant="outline">{t("verify_back_login")}</Button>
-            </Link>
+            </LocaleLink>
           </>
         )}
       </Container>

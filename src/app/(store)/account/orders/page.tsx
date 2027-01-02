@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { getMyOrders, type OrderResponse } from "@/entities/order/api/order.api";
@@ -9,6 +8,8 @@ import { orderStatusLabel, orderStatusStyle, paymentStatusLabel, paymentStyle } 
 import { useAuth } from "@/features/auth/model/AuthProvider";
 import { HttpError } from "@/shared/api/http-error";
 import { Container } from "@/shared/ui/Container";
+
+import { LocaleLink } from "@/features/locale-currency";
 
 function formatRupiah(amount: number) {
   return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(amount);
@@ -49,9 +50,9 @@ export default function MyOrdersPage() {
           <span className="rounded-full bg-foreground px-4 py-1.5 text-background">
             Pesanan
           </span>
-          <Link href="/account/services" className="rounded-full border border-border px-4 py-1.5 text-muted-foreground hover:bg-muted">
+          <LocaleLink href="/account/services" className="rounded-full border border-border px-4 py-1.5 text-muted-foreground hover:bg-muted">
             Servis
-          </Link>
+          </LocaleLink>
         </div>
 
         {loading ? (
@@ -61,14 +62,14 @@ export default function MyOrdersPage() {
         ) : orders.length === 0 ? (
           <div className="flex flex-col items-start gap-4">
             <p className="text-muted-foreground">Belum ada pesanan.</p>
-            <Link href="/collections/knives" className="text-sm font-medium text-accent hover:underline">
+            <LocaleLink href="/collections/knives" className="text-sm font-medium text-accent hover:underline">
               Mulai belanja
-            </Link>
+            </LocaleLink>
           </div>
         ) : (
           <div className="divide-y divide-border border-y border-border">
             {orders.map((o) => (
-              <Link
+              <LocaleLink
                 key={o.id}
                 href={`/account/orders/${o.id}`}
                 className="flex flex-wrap items-center justify-between gap-3 py-4 transition-colors hover:bg-muted"
@@ -91,7 +92,7 @@ export default function MyOrdersPage() {
                   ) : null}
                 </div>
                 <span className="text-sm font-semibold">{formatRupiah(o.total)}</span>
-              </Link>
+              </LocaleLink>
             ))}
           </div>
         )}

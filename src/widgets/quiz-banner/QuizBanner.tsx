@@ -1,7 +1,8 @@
-import Link from "next/link";
 
 import { Button } from "@/shared/ui/Button";
 import { Container } from "@/shared/ui/Container";
+
+import { LocaleLink } from "@/features/locale-currency";
 
 export function QuizBanner() {
   return (
@@ -20,11 +21,11 @@ export function QuizBanner() {
                 Answer a few quick questions and we&apos;ll guide you to the
                 blade that fits how you actually cook.
               </p>
-              <Link href="/pages/quiz">
+              <LocaleLink href="/pages/quiz">
                 <Button variant="secondary" size="lg" className="mt-2">
                   Take the Quiz
                 </Button>
-              </Link>
+              </LocaleLink>
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img

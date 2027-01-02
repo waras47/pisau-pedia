@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { CheckCircle2, Clock, AlertTriangle } from "lucide-react";
 
 import { paymentConfig } from "@/shared/config/payment.config";
@@ -14,6 +13,8 @@ import { getPublicOrder, type OrderResponse, uploadPaymentProof } from "@/entiti
 
 import { useCart } from "@/features/cart";
 import { resolveProductIds } from "@/features/meta-pixel";
+
+import { LocaleLink } from "@/features/locale-currency";
 
 const PAYMENT_DEADLINE_HOURS = 12;
 
@@ -253,9 +254,9 @@ export function CheckoutSuccessContent({ orderId }: CheckoutSuccessContentProps)
           </div>
         )}
 
-        <Link href="/collections/knives">
+        <LocaleLink href="/collections/knives">
           <Button>{expired && needsPayment ? "Buat Pesanan Baru" : "Lanjut Belanja"}</Button>
-        </Link>
+        </LocaleLink>
       </Container>
     </section>
   );

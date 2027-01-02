@@ -3,6 +3,7 @@ import { type MetadataRoute } from "next";
 import { env } from "@/shared/config/env";
 import { SHARPENING_SERVICE_ENABLED } from "@/shared/config/features";
 import { siteConfig } from "@/shared/config/site.config";
+import { hasLocalePair, toLocalePath } from "@/shared/i18n/locale-path";
 
 import { categories as blogCategories, posts as blogPosts } from "@/entities/blog/model/blog.data";
 import { mainNav } from "@/entities/navigation/model/navigation.data";
@@ -76,10 +77,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const seen = new Set<string>();
   const entries: MetadataRoute.Sitemap = [];
   const add = (path: string, lastModified: Date = now) => {
-    const url = `${base}${path}`;
-    if (seen.has(url)) return;
-    seen.add(url);
-    entries.push({ url, lastModified });
+    // Halaman berpasangan didaftarkan dua kali: alamat Indonesia dan /en.
+    const paths = hasLocalePair(path || "/") ? [path, toLocalePath(path || "/", "en")] : [path];
+    for (const p of paths) {
+      const url = `${base}${p}`;
+      if (seen.has(url)) continue;
+      seen.add(url);
+      entries.push({ url, lastModified });
+    }
   };
 
   for (const path of STATIC_ROUTES) add(path);

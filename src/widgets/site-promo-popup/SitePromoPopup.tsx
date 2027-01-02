@@ -4,9 +4,13 @@ import { useEffect, useState } from "react";
 
 import { getActiveSitePromo, type SitePromoItem } from "@/entities/site-promo/api/site-promo.api";
 
+import { useLocaleCurrency } from "@/features/locale-currency";
+
 const LS_KEY = "pisaupedia_site_promo_dismissed";
 
 export function SitePromoPopup() {
+  const { locale, t } = useLocaleCurrency();
+  const dateLocale = locale === "en" ? "en-US" : "id-ID";
   const [promo, setPromo] = useState<SitePromoItem | null>(null);
   const [open, setOpen] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -73,29 +77,30 @@ export function SitePromoPopup() {
             <div className="flex flex-col sm:flex-row">
               {/* Left: promo details */}
               <div className="flex flex-1 flex-col justify-center p-8">
-                <p className="text-sm font-medium uppercase tracking-widest text-emerald-600">Promo Spesial</p>
+                <p className="text-sm font-medium uppercase tracking-widest text-emerald-600">{t("promo_special")}</p>
                 <h2 className="mt-2 text-2xl font-black text-gray-900 dark:text-white sm:text-3xl">{promo.title}</h2>
                 <div className="mt-3 flex items-baseline gap-2">
                   <span className="text-5xl font-black text-red-600">{promo.discount_percent}%</span>
                   <span className="text-xl font-bold text-gray-600 dark:text-gray-300">OFF</span>
                 </div>
                 <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                  {promo.apply_to_all ? "Untuk seluruh produk" : `Untuk ${promo.product_ids?.length ?? 0} produk tertentu`}
+                  {promo.apply_to_all ? t("promo_all_products")
+                    : t("promo_some_products").replace("{count}", String(promo.product_ids?.length ?? 0))}
                 </p>
                 {promo.description && (
                   <p className="mt-3 text-sm text-gray-600 dark:text-gray-400">{promo.description}</p>
                 )}
                 <p className="mt-4 text-xs text-gray-400 dark:text-gray-500">
-                  Berlaku: {new Date(promo.start_date).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}
+                  {t("promo_valid")} {new Date(promo.start_date).toLocaleDateString(dateLocale, { day: "numeric", month: "long", year: "numeric" })}
                   {" — "}
-                  {new Date(promo.end_date).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}
+                  {new Date(promo.end_date).toLocaleDateString(dateLocale, { day: "numeric", month: "long", year: "numeric" })}
                 </p>
                 <button
                   type="button"
                   onClick={handleClose}
                   className="mt-6 w-full rounded-lg bg-red-600 py-3 text-sm font-bold uppercase tracking-wider text-white transition-colors hover:bg-red-700 sm:w-auto sm:px-8"
                 >
-                  Belanja Sekarang
+                  {t("promo_shop_now")}
                 </button>
               </div>
 

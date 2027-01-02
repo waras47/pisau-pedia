@@ -5,9 +5,12 @@ import { useEffect, useState } from "react";
 import { getPromoPopup, type PromoPopup as PromoPopupData } from "@/entities/coupon/api/coupon.api";
 import { subscribeNewsletter } from "@/entities/newsletter/api/newsletter.api";
 
+import { useLocaleCurrency } from "@/features/locale-currency";
+
 const LS_KEY = "pisaupedia_promo_dismissed";
 
 export function PromoPopup() {
+  const { formatPrice, t } = useLocaleCurrency();
   const [promo, setPromo] = useState<PromoPopupData | null>(null);
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
@@ -44,7 +47,7 @@ export function PromoPopup() {
       ? `${promo.value}%`
       : promo.type === "free_shipping"
         ? "FREE SHIPPING"
-        : `Rp${promo.value.toLocaleString("id-ID")}`;
+        : formatPrice(promo.value, "IDR");
 
   const handleDismissBubble = () => {
     setVisible(false);
@@ -53,7 +56,7 @@ export function PromoPopup() {
 
   const handleSubmit = async () => {
     if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError("Masukkan email yang valid");
+      setError(t("coupon_invalid_email"));
       return;
     }
     setLoading(true);
@@ -100,7 +103,7 @@ export function PromoPopup() {
               <p className="text-sm font-medium uppercase tracking-widest opacity-80">Exclusive Offer</p>
               <p className="mt-2 text-5xl font-black">{discountLabel}</p>
               <p className="mt-1 text-lg font-semibold">OFF</p>
-              <p className="mt-3 text-sm opacity-80">untuk pesanan pertama Anda</p>
+              <p className="mt-3 text-sm opacity-80">{t("coupon_first_order")}</p>
             </div>
 
             {/* Body */}
@@ -108,12 +111,12 @@ export function PromoPopup() {
               {!submitted ? (
                 <>
                   <p className="mb-4 text-center text-sm text-gray-600 dark:text-gray-400">
-                    Masukkan email Anda untuk mendapatkan kode diskon eksklusif
+                    {t("coupon_intro")}
                   </p>
                   <div className="flex flex-col gap-3">
                     <input
                       type="email"
-                      placeholder="email@anda.com"
+                      placeholder={t("email_example")}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
@@ -126,7 +129,7 @@ export function PromoPopup() {
                       disabled={loading}
                       className="w-full rounded-lg bg-emerald-600 py-3 text-sm font-bold uppercase tracking-wider text-white transition-colors hover:bg-emerald-700 disabled:opacity-50"
                     >
-                      {loading ? "Loading..." : `Ya, Saya Mau Diskon ${discountLabel}!`}
+                      {loading ? "Loading..." : t("coupon_submit").replace("{discount}", discountLabel)}
                     </button>
                   </div>
                   <button
@@ -134,7 +137,7 @@ export function PromoPopup() {
                     onClick={handleClose}
                     className="mt-3 w-full text-center text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
                   >
-                    Tidak, terima kasih
+                    {t("coupon_decline")}
                   </button>
                 </>
               ) : (
@@ -142,18 +145,18 @@ export function PromoPopup() {
                   <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900/30">
                     <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-600"><path d="M20 6 9 17l-5-5" /></svg>
                   </div>
-                  <p className="text-lg font-bold text-gray-800 dark:text-gray-100">Selamat!</p>
-                  <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Gunakan kode di bawah saat checkout:</p>
+                  <p className="text-lg font-bold text-gray-800 dark:text-gray-100">{t("coupon_done")}</p>
+                  <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{t("coupon_use_code")}</p>
                   <div className="mt-4 rounded-lg bg-gray-100 px-6 py-3 dark:bg-gray-800">
                     <span className="font-mono text-2xl font-black tracking-wider text-emerald-600">{promo.code}</span>
                   </div>
-                  <p className="mt-2 text-xs text-gray-400">Diskon {discountLabel} untuk pesanan pertama</p>
+                  <p className="mt-2 text-xs text-gray-400">{t("coupon_note").replace("{discount}", discountLabel)}</p>
                   <button
                     type="button"
                     onClick={handleClose}
                     className="mt-5 rounded-lg bg-emerald-600 px-8 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 transition-colors"
                   >
-                    Mulai Belanja
+                    {t("coupon_start")}
                   </button>
                 </div>
               )}

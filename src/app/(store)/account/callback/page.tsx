@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { useAuth } from "@/features/auth/model/AuthProvider";
+import { readStoredLocale } from "@/features/locale-currency";
+import { toLocalePath } from "@/shared/i18n/locale-path";
 import { Container } from "@/shared/ui/Container";
 
 // Lands here right after the backend's Google OAuth redirect. The code in
@@ -27,7 +29,7 @@ export default function AccountCallbackPage() {
     }
 
     loginWithGoogle(code)
-      .then(() => router.replace("/"))
+      .then(() => router.replace(toLocalePath("/", readStoredLocale())))
       .catch(() => setError(true));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

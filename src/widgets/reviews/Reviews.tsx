@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 
 import { HttpError } from "@/shared/api/http-error";
 import { Button } from "@/shared/ui/Button";
@@ -10,6 +9,8 @@ import { SectionHeading } from "@/shared/ui/SectionHeading";
 
 import { RatingStars } from "@/entities/product/ui/RatingStars";
 import { createReview, uploadReviewPhoto, type ReviewApiItem } from "@/entities/review/api/review.api";
+
+import { LocaleLink } from "@/features/locale-currency";
 
 interface ReviewsProps {
   productReviews: ReviewApiItem[];
@@ -167,9 +168,9 @@ function ReviewList({ reviews }: { reviews: ReviewApiItem[] }) {
               <div className="flex flex-col gap-0.5">
                 <span className="font-medium text-foreground">{review.customer_name}</span>
                 {review.product_slug ? (
-                  <Link href={`/products/${review.product_slug}`} className="text-accent hover:underline">
+                  <LocaleLink href={`/products/${review.product_slug}`} className="text-accent hover:underline">
                     {review.product_name}
-                  </Link>
+                  </LocaleLink>
                 ) : null}
               </div>
               <span>{formatDate(review.created_at)}</span>

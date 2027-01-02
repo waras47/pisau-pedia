@@ -1,10 +1,11 @@
 "use client";
 
 import { XCircle } from "lucide-react";
-import Link from "next/link";
 
 import { Button } from "@/shared/ui/Button";
 import { Container } from "@/shared/ui/Container";
+
+import { LocaleLink } from "@/features/locale-currency";
 
 export default function CheckoutFailurePage() {
   return (
@@ -18,9 +19,9 @@ export default function CheckoutFailurePage() {
           Something went wrong or the payment was cancelled. Your cart is still
           saved.
         </p>
-        <Link href="/checkout">
+        <LocaleLink href="/checkout">
           <Button>Try again</Button>
-        </Link>
+        </LocaleLink>
       </Container>
     </section>
   );
